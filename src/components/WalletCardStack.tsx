@@ -134,13 +134,15 @@ export function WalletCardStack({
               padding: '0.52rem 0.9rem 0.95rem',
               marginBottom: '-16px',
               borderRadius: '16px 16px 0 0',
-              background: 'rgba(54, 34, 24, 0.72)',
-              border: '1px solid rgba(255, 200, 160, 0.16)',
+              background: 'var(--glass-peek-bg)',
+              backdropFilter: 'blur(16px) saturate(170%)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'inset 0 1px 0 var(--glass-specular)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               fontSize: '0.75rem',
-              color: '#EBD7C7',
+              color: 'var(--glass-peek-ink)',
             }}
           >
             <span style={{ fontWeight: 700, letterSpacing: '0.03em' }}>
@@ -158,13 +160,15 @@ export function WalletCardStack({
               padding: '0.55rem 0.95rem 1rem',
               marginBottom: '-16px',
               borderRadius: '16px 16px 0 0',
-              background: 'rgba(42, 26, 18, 0.85)',
-              border: '1px solid rgba(255, 195, 150, 0.18)',
+              background: 'var(--glass-peek-bg)',
+              backdropFilter: 'blur(18px) saturate(175%)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'inset 0 1px 0 var(--glass-specular)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               fontSize: '0.76rem',
-              color: '#F5E7DB',
+              color: 'var(--glass-peek-ink)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>

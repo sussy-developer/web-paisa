@@ -264,18 +264,20 @@ export function AmbientBackground({ scheme = 'dark' }: AmbientBackgroundProps) {
         overflow: 'hidden',
       }}
     >
-      {/* Subtle GPU-composited thermal ambient pools */}
+      {/* Subtle GPU-composited thermal / liquid caustic pools */}
       <div
         className="ambient-orb-primary"
         style={{
           position: 'absolute',
           top: '-18%',
           right: '-10%',
-          width: 'min(58vw, 720px)',
-          height: 'min(58vw, 720px)',
+          width: 'min(62vw, 760px)',
+          height: 'min(62vw, 760px)',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(224, 109, 59, 0.14) 0%, rgba(160, 65, 28, 0.04) 45%, transparent 72%)',
+            scheme === 'light'
+              ? 'radial-gradient(circle, rgba(255, 138, 66, 0.34) 0%, rgba(255, 184, 120, 0.14) 45%, transparent 72%)'
+              : 'radial-gradient(circle, rgba(224, 109, 59, 0.14) 0%, rgba(160, 65, 28, 0.04) 45%, transparent 72%)',
           willChange: 'transform',
         }}
       />
@@ -286,14 +288,32 @@ export function AmbientBackground({ scheme = 'dark' }: AmbientBackgroundProps) {
           position: 'absolute',
           bottom: '-22%',
           left: '-12%',
-          width: 'min(62vw, 780px)',
-          height: 'min(62vw, 780px)',
+          width: 'min(66vw, 820px)',
+          height: 'min(66vw, 820px)',
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(196, 88, 40, 0.11) 0%, rgba(84, 34, 15, 0.04) 46%, transparent 74%)',
+            scheme === 'light'
+              ? 'radial-gradient(circle, rgba(96, 178, 245, 0.28) 0%, rgba(145, 212, 232, 0.11) 46%, transparent 74%)'
+              : 'radial-gradient(circle, rgba(196, 88, 40, 0.11) 0%, rgba(84, 34, 15, 0.04) 46%, transparent 74%)',
           willChange: 'transform',
         }}
       />
+
+      {scheme === 'light' && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '28%',
+            left: '24%',
+            width: 'min(48vw, 560px)',
+            height: 'min(48vw, 560px)',
+            borderRadius: '50%',
+            background:
+              'radial-gradient(circle, rgba(255, 194, 145, 0.22) 0%, rgba(235, 224, 248, 0.12) 48%, transparent 74%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* Interactive hairline wave & ember particle layer */}
       <canvas

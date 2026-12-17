@@ -10,25 +10,31 @@
       color-scheme: light;
     }
 
-    --bg-canvas: light-dark(#F4F1EB, #090807);
-    --surface-rail: light-dark(rgba(255, 255, 255, 0.9), rgba(20, 17, 15, 0.9));
-    --surface-panel: light-dark(rgba(255, 255, 255, 0.94), rgba(23, 19, 17, 0.88));
-    --surface-subrow: light-dark(rgba(255, 255, 255, 0.88), rgba(28, 23, 20, 0.76));
-    --surface-card: light-dark(rgba(255, 255, 255, 0.96), rgba(29, 24, 21, 0.86));
-    --surface-elevated: light-dark(#EFEAE2, #26201C);
-    --surface-pill: light-dark(rgba(255, 255, 255, 0.92), rgba(26, 22, 19, 0.85));
-    --surface-input: light-dark(#FFFFFF, #100D0C);
-    --surface-header: light-dark(#EFEBE4, #0E0F13);
-    --surface-hover: light-dark(rgba(24, 20, 17, 0.045), rgba(255, 255, 255, 0.045));
-    --border-hairline: light-dark(rgba(24, 20, 17, 0.1), rgba(255, 244, 234, 0.075));
-    --border-strong: light-dark(rgba(24, 20, 17, 0.18), rgba(255, 244, 234, 0.14));
+    --bg-canvas: light-dark(#EEF2F7, #090807);
+    --surface-rail: light-dark(rgba(255, 255, 255, 0.56), rgba(20, 17, 15, 0.9));
+    --surface-panel: light-dark(rgba(255, 255, 255, 0.54), rgba(23, 19, 17, 0.88));
+    --surface-subrow: light-dark(rgba(255, 255, 255, 0.62), rgba(28, 23, 20, 0.76));
+    --surface-card: light-dark(rgba(255, 255, 255, 0.64), rgba(29, 24, 21, 0.86));
+    --surface-elevated: light-dark(rgba(255, 255, 255, 0.76), #26201C);
+    --surface-pill: light-dark(rgba(255, 255, 255, 0.62), rgba(26, 22, 19, 0.85));
+    --surface-input: light-dark(rgba(255, 255, 255, 0.68), #100D0C);
+    --surface-header: light-dark(rgba(255, 255, 255, 0.45), #0E0F13);
+    --surface-hover: light-dark(rgba(24, 20, 17, 0.055), rgba(255, 255, 255, 0.045));
+    --border-hairline: light-dark(rgba(255, 255, 255, 0.82), rgba(255, 244, 234, 0.075));
+    --border-strong: light-dark(rgba(24, 20, 17, 0.16), rgba(255, 244, 234, 0.14));
+    --glass-border: light-dark(rgba(255, 255, 255, 0.84), rgba(255, 244, 234, 0.075));
+    --glass-shadow: light-dark(0 14px 36px rgba(18, 26, 38, 0.075), none);
+    --glass-specular: light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.05));
+    --glass-inner-bottom: light-dark(rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.15));
+    --glass-peek-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(44, 28, 20, 0.82));
+    --glass-peek-ink: light-dark(#171311, #F5E7DB);
     --ink-primary: light-dark(#171311, #F6F3EE);
-    --ink-secondary: light-dark(#5E554E, #A1958B);
-    --ink-muted: light-dark(#7A7068, #70655D);
-    --ink-label: light-dark(#443D37, #CFC5BC);
+    --ink-secondary: light-dark(#524B44, #A1958B);
+    --ink-muted: light-dark(#6F675F, #70655D);
+    --ink-label: light-dark(#3A342F, #CFC5BC);
     --accent: light-dark(#DE5812, #FF6B1A);
     --accent-hover: light-dark(#C94D0B, #FF7F38);
-    --accent-soft: light-dark(rgba(222, 88, 18, 0.11), rgba(255, 107, 26, 0.14));
+    --accent-soft: light-dark(rgba(222, 88, 18, 0.12), rgba(255, 107, 26, 0.14));
     --accent-border: light-dark(rgba(222, 88, 18, 0.34), rgba(255, 107, 26, 0.42));
     --emerald: light-dark(#158F56, #2BD488);
     --emerald-soft: light-dark(rgba(21, 143, 86, 0.12), rgba(43, 212, 136, 0.14));
@@ -41,17 +47,17 @@
     --chart-tooltip-bg: light-dark(#171311, #FFFFFF);
     --chart-tooltip-ink: light-dark(#FFFFFF, #171311);
     --chart-tooltip-muted: light-dark(#B5AAA0, #71655D);
-    --bento-grad-top: light-dark(rgba(255, 255, 255, 0.96), rgba(28, 23, 20, 0.92));
-    --bento-grad-bot: light-dark(rgba(248, 244, 238, 0.96), rgba(18, 15, 14, 0.94));
-    --bento-warm-glow: light-dark(rgba(222, 88, 18, 0.08), rgba(255, 118, 41, 0.16));
-    --bento-warm-top: light-dark(rgba(255, 255, 255, 0.96), rgba(31, 24, 20, 0.92));
-    --bento-warm-bot: light-dark(rgba(249, 244, 237, 0.98), rgba(18, 15, 13, 0.96));
-    --bento-right-top: light-dark(rgba(222, 88, 18, 0.2), rgba(255, 134, 58, 0.56));
-    --bento-right-mid: light-dark(rgba(222, 88, 18, 0.07), rgba(208, 86, 28, 0.28));
-    --bento-right-bot: light-dark(rgba(248, 244, 238, 0.98), rgba(24, 18, 16, 0.96));
-    --mobile-bar-bg: light-dark(rgba(255, 255, 255, 0.95), rgba(16, 13, 12, 0.95));
-    --dialog-bg: light-dark(#FFFFFF, #171311);
-    --backdrop-bg: light-dark(rgba(24, 20, 17, 0.45), rgba(6, 5, 4, 0.78));
+    --bento-grad-top: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 23, 20, 0.92));
+    --bento-grad-bot: light-dark(rgba(255, 255, 255, 0.44), rgba(18, 15, 14, 0.94));
+    --bento-warm-glow: light-dark(rgba(222, 88, 18, 0.1), rgba(255, 118, 41, 0.16));
+    --bento-warm-top: light-dark(rgba(255, 255, 255, 0.76), rgba(31, 24, 20, 0.92));
+    --bento-warm-bot: light-dark(rgba(255, 249, 242, 0.46), rgba(18, 15, 13, 0.96));
+    --bento-right-top: light-dark(rgba(255, 148, 86, 0.34), rgba(255, 134, 58, 0.56));
+    --bento-right-mid: light-dark(rgba(255, 255, 255, 0.48), rgba(208, 86, 28, 0.28));
+    --bento-right-bot: light-dark(rgba(255, 255, 255, 0.58), rgba(24, 18, 16, 0.96));
+    --mobile-bar-bg: light-dark(rgba(255, 255, 255, 0.68), rgba(16, 13, 12, 0.95));
+    --dialog-bg: light-dark(rgba(255, 255, 255, 0.82), #171311);
+    --backdrop-bg: light-dark(rgba(20, 26, 36, 0.36), rgba(6, 5, 4, 0.78));
     --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-display: 'Bricolage Grotesque', 'Manrope', sans-serif;
     --scrollbar-track: light-dark(#EAE5DD, #100D0C);
@@ -185,13 +191,18 @@ dialog[open]::backdrop {
   white-space: nowrap;
 }
 
-/* Bento Card Surfaces matching Reference Screenshot */
+/* Bento Card Surfaces with Liquid Glass Specular Refraction in Light Mode */
 .bento-card {
   min-width: 0;
   max-width: 100%;
   background: linear-gradient(160deg, var(--bento-grad-top), var(--bento-grad-bot));
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1.5px 0 var(--glass-specular),
+    inset 0 -1px 0 var(--glass-inner-bottom);
   border-radius: 22px;
 }
 
@@ -201,8 +212,13 @@ dialog[open]::backdrop {
   background:
     radial-gradient(circle at 75% 15%, var(--bento-warm-glow), transparent 60%),
     linear-gradient(165deg, var(--bento-warm-top), var(--bento-warm-bot));
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1.5px 0 var(--glass-specular),
+    inset 0 -1px 0 var(--glass-inner-bottom);
   border-radius: 22px;
 }
 
@@ -212,7 +228,10 @@ dialog[open]::backdrop {
   position: relative;
   overflow: hidden;
   background: linear-gradient(145deg, #E27A3C 0%, #D95B1C 45%, #3B1C0E 100%);
-  border: 1px solid rgba(255, 180, 120, 0.25);
+  border: 1px solid rgba(255, 196, 150, 0.42);
+  box-shadow:
+    0 14px 32px rgba(217, 91, 28, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
   border-radius: 22px;
 }
 
@@ -223,7 +242,12 @@ dialog[open]::backdrop {
   overflow: hidden;
   background:
     radial-gradient(circle at 55% 12%, var(--bento-right-top), var(--bento-right-mid) 38%, var(--bento-right-bot) 72%);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1.5px 0 var(--glass-specular);
   border-radius: 24px;
 }
 
@@ -231,8 +255,12 @@ dialog[open]::backdrop {
   min-width: 0;
   max-width: 100%;
   background: var(--surface-panel);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1.5px 0 var(--glass-specular);
   border-radius: 20px;
 }
 
@@ -240,8 +268,12 @@ dialog[open]::backdrop {
   min-width: 0;
   max-width: 100%;
   background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-panel) 55%);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1.5px 0 var(--glass-specular);
   border-radius: 20px;
 }
 
@@ -479,7 +511,9 @@ a:focus-visible {
   top: 0;
   height: 100dvh;
   background: var(--surface-rail);
-  border-right: 1px solid var(--border-hairline);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-right: 1px solid var(--glass-border);
   padding: 1.25rem 0.75rem;
   display: flex;
   flex-direction: column;
@@ -629,7 +663,8 @@ a:focus-visible {
   .ledger-panel,
   .ledger-panel-accent {
     border-radius: 18px;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(14px) saturate(170%);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
   }
 
   .bento-left-stack {
@@ -647,17 +682,22 @@ a:focus-visible {
 
   .mobile-bar {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    left: 0.7rem;
+    right: 0.7rem;
     z-index: 40;
     display: flex;
     justify-content: space-around;
     align-items: center;
-    padding: 0.42rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+    padding: 0.36rem 0.5rem;
+    border-radius: 999px;
     background: var(--mobile-bar-bg);
-    backdrop-filter: blur(16px);
-    border-top: 1px solid var(--border-hairline);
+    backdrop-filter: blur(20px) saturate(185%);
+    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 12px 30px rgba(18, 22, 32, 0.14),
+      inset 0 1.5px 0 var(--glass-specular);
   }
 }
 
