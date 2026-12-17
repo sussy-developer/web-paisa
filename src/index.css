@@ -319,9 +319,12 @@ a:focus-visible {
 }
 
 .auth-hero-col,
-.auth-form-col {
+.auth-form-col,
+.auth-brand-block,
+.auth-specimen-desktop {
   min-width: 0;
   width: 100%;
+  max-width: 100%;
 }
 
 .auth-card-pad {

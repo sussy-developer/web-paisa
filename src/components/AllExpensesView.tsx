@@ -237,7 +237,15 @@ export function AllExpensesView({
                     >
                       {item.title}
                     </p>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                    <p
+                      style={{
+                        fontSize: '0.78rem',
+                        color: 'var(--ink-secondary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
                       {getCategoryLabel(item.category)} — {item.date}
                     </p>
                   </div>

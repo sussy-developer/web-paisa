@@ -533,8 +533,17 @@ export default function App() {
                   >
                     {(userName || userEmail || 'U').charAt(0).toUpperCase()}
                   </span>
-                  <div style={{ textAlign: 'left', lineHeight: 1.2 }}>
-                    <p style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                  <div style={{ textAlign: 'left', lineHeight: 1.2, minWidth: 0 }}>
+                    <p
+                      style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        maxWidth: 'clamp(68px, 22vw, 150px)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
                       {userName || 'Account'}
                     </p>
                     <p className="hide-on-mobile" style={{ fontSize: '0.68rem', color: 'var(--ink-secondary)' }}>
