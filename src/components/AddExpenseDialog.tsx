@@ -230,13 +230,7 @@ export function AddExpenseDialog({
             </div>
           </fieldset>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1.25fr',
-              gap: '0.75rem',
-            }}
-          >
+          <div className="dialog-two-col">
             <div className="form-field">
               <label htmlFor="expense-date" className="form-label">
                 Date

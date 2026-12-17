@@ -267,14 +267,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
         <div
           role="tablist"
           aria-label="Chart range"
-          style={{
-            display: 'inline-flex',
-            padding: '0.22rem',
-            borderRadius: 999,
-            background: 'rgba(15, 12, 10, 0.72)',
-            border: '1px solid var(--border-hairline)',
-            gap: '0.15rem',
-          }}
+          className="range-tabs-compact"
         >
           {RANGE_TABS.map((t) => {
             const active = t.id === range;
@@ -429,6 +422,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                 style={{ cursor: 'crosshair' }}
                 onMouseEnter={() => setHoveredIndex(idx)}
                 onMouseLeave={() => setHoveredIndex(null)}
+                onClick={() => setHoveredIndex(idx)}
               />
             );
           })}
@@ -439,8 +433,8 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
           <div
             style={{
               position: 'absolute',
-              left: `clamp(10%, ${(activePoint.x / W) * 100}%, 72%)`,
-              top: `max(2px, ${(activePoint.y / H) * 100 - 26}%)`,
+              left: `clamp(20%, ${(activePoint.x / W) * 100}%, 78%)`,
+              top: `max(4px, ${(activePoint.y / H) * 100 - 26}%)`,
               transform: 'translate(-50%, -45%)',
               background: '#FFFFFF',
               color: '#171311',

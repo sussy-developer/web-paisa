@@ -149,8 +149,8 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-          gap: '1.35rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+          gap: '1.25rem',
           alignItems: 'start',
         }}
       >
@@ -204,6 +204,9 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
                     }}
                     onMouseEnter={() => setActiveCat(seg.categoryKey)}
                     onMouseLeave={() => setActiveCat(null)}
+                    onClick={() =>
+                      setActiveCat((prev) => (prev === seg.categoryKey ? null : seg.categoryKey))
+                    }
                   />
                 );
               })}

@@ -354,17 +354,37 @@ export default function App() {
           {/* Main Dashboard Area */}
           <div className="fintech-main">
             {/* Top Search & Profile Utility Header matching Reference */}
-            <header
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '0.9rem',
-              }}
-            >
+            <header className="topbar-header">
+              {/* Mobile Brand Emblem */}
+              <div className="mobile-only-brand">
+                <button
+                  type="button"
+                  aria-label="Go to Dashboard"
+                  onClick={() => setActiveTab('home')}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: 'rgba(43, 212, 136, 0.14)',
+                    border: '1px solid rgba(43, 212, 136, 0.35)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <img
+                    src="/favicon.png"
+                    alt="Paisa"
+                    style={{ width: 22, height: 22, borderRadius: 5 }}
+                  />
+                </button>
+                <span style={{ fontWeight: 700, fontSize: '0.96rem', letterSpacing: '-0.01em' }}>
+                  Paisa
+                </span>
+              </div>
+
               {/* Search Bar + Cmd + Space Chip */}
-              <search style={{ flex: '1 1 280px', maxWidth: 440 }}>
+              <search className="topbar-search">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -374,7 +394,7 @@ export default function App() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.55rem',
-                    padding: '0.3rem 0.35rem 0.3rem 0.95rem',
+                    padding: '0.28rem 0.35rem 0.28rem 0.9rem',
                     borderRadius: 999,
                     background: 'rgba(26, 22, 19, 0.85)',
                     border: '1px solid var(--border-hairline)',
@@ -398,13 +418,14 @@ export default function App() {
                       background: 'transparent',
                       border: 'none',
                       color: 'var(--ink-primary)',
-                      fontSize: '0.88rem',
+                      fontSize: '0.92rem',
                       outline: 'none',
                       fontFamily: 'inherit',
                     }}
                   />
                   <button
                     type="button"
+                    className="hide-on-mobile"
                     onClick={() => searchInputRef.current?.focus()}
                     style={{
                       padding: '0.32rem 0.72rem',
@@ -424,7 +445,7 @@ export default function App() {
               </search>
 
               {/* Right Utility Buttons & User Profile Pill */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <button
                   type="button"
                   title={lastSyncNote || 'Sync with DynamoDB'}
@@ -488,8 +509,8 @@ export default function App() {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.6rem',
-                    padding: '0.26rem 0.7rem 0.26rem 0.3rem',
+                    gap: '0.55rem',
+                    padding: '0.24rem 0.65rem 0.24rem 0.28rem',
                     borderRadius: 999,
                     border: '1px solid var(--border-hairline)',
                     background: 'rgba(26, 22, 19, 0.88)',
@@ -499,13 +520,13 @@ export default function App() {
                 >
                   <span
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: 30,
+                      height: 30,
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #FF7B29, #B84919)',
                       display: 'grid',
                       placeItems: 'center',
-                      fontSize: '0.84rem',
+                      fontSize: '0.82rem',
                       fontWeight: 700,
                       color: '#FFFFFF',
                     }}
@@ -513,14 +534,14 @@ export default function App() {
                     {(userName || userEmail || 'U').charAt(0).toUpperCase()}
                   </span>
                   <div style={{ textAlign: 'left', lineHeight: 1.2 }}>
-                    <p style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                    <p style={{ fontSize: '0.78rem', fontWeight: 600 }}>
                       {userName || 'Account'}
                     </p>
-                    <p style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)' }}>
+                    <p className="hide-on-mobile" style={{ fontSize: '0.68rem', color: 'var(--ink-secondary)' }}>
                       {displayHandle}
                     </p>
                   </div>
-                  <ChevronDown size={14} color="var(--ink-secondary)" />
+                  <ChevronDown size={13} color="var(--ink-secondary)" />
                 </button>
               </div>
             </header>
@@ -575,9 +596,9 @@ export default function App() {
             </main>
           </div>
 
-          {/* Mobile Bottom Navigation */}
+          {/* Mobile Bottom Navigation with Quick Add CTA */}
           <nav className="mobile-bar" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.slice(0, 2).map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
@@ -590,15 +611,69 @@ export default function App() {
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: '0.2rem',
+                    justifyContent: 'center',
+                    gap: '0.18rem',
+                    minWidth: 52,
+                    minHeight: 44,
                     background: 'none',
                     border: 'none',
                     color: active ? 'var(--accent)' : 'var(--ink-secondary)',
-                    fontSize: '0.72rem',
+                    fontSize: '0.68rem',
                     fontWeight: active ? 700 : 500,
                     fontFamily: 'inherit',
                     cursor: 'pointer',
-                    padding: '0.25rem 0.5rem',
+                  }}
+                >
+                  <Icon size={18} />
+                  <span>{item.label.split(' ')[0]}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              aria-label="Add Expense"
+              onClick={() => setIsAddOpen(true)}
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'linear-gradient(135deg, #FF8333, #FF5E14)',
+                color: '#FFFFFF',
+                display: 'grid',
+                placeItems: 'center',
+                boxShadow: '0 6px 18px rgba(255, 107, 26, 0.44)',
+                cursor: 'pointer',
+              }}
+            >
+              <Plus size={20} strokeWidth={2.4} />
+            </button>
+
+            {NAV_ITEMS.slice(2).map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setActiveTab(item.id)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.18rem',
+                    minWidth: 52,
+                    minHeight: 44,
+                    background: 'none',
+                    border: 'none',
+                    color: active ? 'var(--accent)' : 'var(--ink-secondary)',
+                    fontSize: '0.68rem',
+                    fontWeight: active ? 700 : 500,
+                    fontFamily: 'inherit',
+                    cursor: 'pointer',
                   }}
                 >
                   <Icon size={18} />

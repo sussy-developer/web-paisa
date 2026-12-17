@@ -211,8 +211,8 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
           maxWidth: 980,
           width: '100%',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
-          gap: '2.5rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+          gap: '2rem',
           alignItems: 'center',
         }}
       >
