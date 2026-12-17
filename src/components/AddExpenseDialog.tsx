@@ -202,7 +202,7 @@ export function AddExpenseDialog({
                       border: active
                         ? '1px solid var(--accent-border)'
                         : '1px solid var(--border-hairline)',
-                      background: active ? 'var(--accent-soft)' : '#0D0E12',
+                      background: active ? 'var(--accent-soft)' : 'var(--surface-input)',
                       color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
                       fontSize: '0.78rem',
                       fontWeight: active ? 600 : 500,

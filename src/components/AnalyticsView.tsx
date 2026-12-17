@@ -98,7 +98,7 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
             display: 'inline-flex',
             padding: '0.25rem',
             borderRadius: 10,
-            background: '#0F1014',
+            background: 'var(--surface-input)',
             border: '1px solid var(--border-hairline)',
             gap: '0.2rem',
           }}
@@ -339,7 +339,7 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
                       style={{
                         height: 5,
                         borderRadius: 999,
-                        background: '#1C1E26',
+                        background: 'var(--surface-elevated)',
                         overflow: 'hidden',
                       }}
                     >

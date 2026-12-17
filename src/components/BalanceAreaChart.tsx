@@ -254,7 +254,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
         }}
       >
         <div>
-          <p style={{ fontSize: '0.92rem', fontWeight: 500, color: '#D7CEC6' }}>
+          <p style={{ fontSize: '0.92rem', fontWeight: 500, color: 'var(--ink-secondary)' }}>
             Total Spending
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', marginTop: '0.2rem' }}>
@@ -306,7 +306,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                   borderRadius: 999,
                   border: 'none',
                   background: 'transparent',
-                  color: active ? '#FFFFFF' : 'var(--ink-secondary)',
+                  color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
                   fontSize: '0.78rem',
                   fontWeight: active ? 600 : 500,
                   fontFamily: 'inherit',
@@ -321,8 +321,8 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                       position: 'absolute',
                       inset: 0,
                       borderRadius: 999,
-                      background: 'rgba(255, 255, 255, 0.11)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      background: 'var(--surface-panel)',
+                      border: '1px solid var(--border-strong)',
                       zIndex: 0,
                     }}
                   />
@@ -367,13 +367,13 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                   y1={y}
                   x2={W - PAD_RIGHT}
                   y2={y}
-                  stroke="rgba(255, 255, 255, 0.05)"
+                  stroke="var(--chart-grid)"
                   strokeDasharray="3 4"
                 />
                 <text
                   x={W - 44}
                   y={y + 4}
-                  fill="#8C8077"
+                  fill="var(--ink-muted)"
                   fontSize="10.5"
                   fontFamily="Manrope, sans-serif"
                 >
@@ -391,7 +391,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
             <path
               d={linePath}
               fill="none"
-              stroke="#F3ECE4"
+              stroke="var(--chart-line)"
               strokeWidth="2.2"
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -407,7 +407,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                 y1={activePoint.y}
                 x2={activePoint.x}
                 y2={PAD_TOP + plotH}
-                stroke="rgba(255, 255, 255, 0.22)"
+                stroke="var(--border-strong)"
                 strokeDasharray="3 3"
               />
               <circle
@@ -416,14 +416,14 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                 cy={activePoint.y}
                 r="11"
                 fill="none"
-                stroke="rgba(255, 132, 62, 0.65)"
+                stroke="var(--accent)"
                 style={{ transformOrigin: `${activePoint.x}px ${activePoint.y}px` }}
               />
               <circle
                 cx={activePoint.x}
                 cy={activePoint.y}
                 r="5.5"
-                fill="#FFFFFF"
+                fill="var(--chart-line)"
                 filter="url(#dotGlow)"
               />
             </g>
@@ -460,11 +460,11 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
             style={{
               position: 'absolute',
               transform: 'translate(-50%, -45%)',
-              background: '#FFFFFF',
-              color: '#171311',
+              background: 'var(--chart-tooltip-bg)',
+              color: 'var(--chart-tooltip-ink)',
               borderRadius: 12,
               padding: '0.45rem 0.72rem',
-              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45)',
+              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.25)',
               pointerEvents: 'none',
               whiteSpace: 'nowrap',
             }}
@@ -475,7 +475,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                 alignItems: 'center',
                 gap: '0.3rem',
                 fontSize: '0.68rem',
-                color: '#71655D',
+                color: 'var(--chart-tooltip-muted)',
                 fontWeight: 600,
               }}
             >
@@ -484,7 +484,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
             </div>
             <div
               className="num-tabular"
-              style={{ fontSize: '0.84rem', fontWeight: 700, color: '#14110F' }}
+              style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--chart-tooltip-ink)' }}
             >
               {formatRupee(activePoint.value)}
             </div>
@@ -499,7 +499,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
             position: 'relative',
             height: 4,
             borderRadius: 999,
-            background: 'rgba(255, 255, 255, 0.08)',
+            background: 'var(--border-hairline)',
             marginBottom: '0.55rem',
             marginRight: '2.6rem',
           }}
@@ -553,7 +553,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: 'var(--ink-secondary)' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-            <span style={{ width: 9, height: 9, borderRadius: 3, background: '#FFFFFF' }} />
+            <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--chart-line)' }} />
             Period spend
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>

@@ -185,7 +185,7 @@ export function AllExpensesView({
             alignItems: 'center',
             padding: '0.9rem 1.15rem',
             borderBottom: '1px solid var(--border-hairline)',
-            background: '#0F1014',
+            background: 'var(--surface-header)',
             borderTopLeftRadius: 14,
             borderTopRightRadius: 14,
           }}

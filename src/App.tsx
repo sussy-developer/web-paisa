@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { animate } from 'animejs';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   fetchUserAttributes,
@@ -20,13 +21,16 @@ import {
 import { AuthFlow } from './components/AuthFlow';
 import { AmbientBackground } from './components/AmbientBackground';
 import { AnimatedCursor } from './components/AnimatedCursor';
+import { SplashLoader } from './components/SplashLoader';
+import { ThemeToggle } from './components/ThemeToggle';
 import { DashboardView } from './components/DashboardView';
 import { AllExpensesView } from './components/AllExpensesView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { ProfileView } from './components/ProfileView';
 import { AddExpenseDialog } from './components/AddExpenseDialog';
 import { DeleteDialog } from './components/DeleteDialog';
-import { triggerEmberBurst } from './utils/cinematicFx';
+import { prefersReducedMotion, triggerEmberBurst } from './utils/cinematicFx';
+import { useColorScheme } from './utils/theme';
 import {
   CUSTOM_NAME_KEY,
   clearLocalExpenseCache,
@@ -48,13 +52,56 @@ const NAV_ITEMS: { id: TabKey; label: string; icon: typeof Home }[] = [
   { id: 'profile', label: 'Account & Cards', icon: Wallet },
 ];
 
+const TAB_ORDER: TabKey[] = ['home', 'expenses', 'analytics', 'profile'];
+
+const pageVariants = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    x: dir * 28,
+    scale: 0.985,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir * -20,
+    scale: 0.985,
+  }),
+};
+
 export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const transitionBarRef = useRef<HTMLDivElement>(null);
+  const { pref, resolved, toggleScheme, setSchemePreference } = useColorScheme();
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [direction, setDirection] = useState(1);
+
+  const navigateToTab = useCallback(
+    (nextTab: TabKey) => {
+      if (nextTab === activeTab) return;
+      const prevIdx = TAB_ORDER.indexOf(activeTab);
+      const nextIdx = TAB_ORDER.indexOf(nextTab);
+      setDirection(nextIdx >= prevIdx ? 1 : -1);
+      setActiveTab(nextTab);
+
+      if (transitionBarRef.current && !prefersReducedMotion()) {
+        animate(transitionBarRef.current, {
+          scaleX: [0, 1],
+          opacity: [0.95, 0],
+          duration: 460,
+          ease: 'outExpo',
+        });
+      }
+    },
+    [activeTab]
+  );
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [currentUserId, setCurrentUserId] = useState('');
@@ -122,13 +169,14 @@ export default function App() {
       await loadExpenses(uid);
     } catch {
       setIsAuthenticated(false);
-    } finally {
-      setIsCheckingAuth(false);
     }
   }, [loadExpenses]);
 
   useEffect(() => {
-    initializeUserSession();
+    const minSplash = new Promise((r) => setTimeout(r, 780));
+    Promise.all([initializeUserSession(), minSplash]).then(() => {
+      setIsCheckingAuth(false);
+    });
   }, [initializeUserSession]);
 
   // Global Cmd/Ctrl + Space shortcut to focus search bar cleanly
@@ -145,7 +193,9 @@ export default function App() {
 
   const handleAuthSuccess = async () => {
     setIsCheckingAuth(true);
-    await initializeUserSession();
+    const minSplash = new Promise((r) => setTimeout(r, 650));
+    await Promise.all([initializeUserSession(), minSplash]);
+    setIsCheckingAuth(false);
   };
 
   const handleSaveExpense = async (data: {
@@ -204,49 +254,62 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AmbientBackground />
+      <AmbientBackground scheme={resolved} />
       <AnimatedCursor />
-      {isCheckingAuth ? (
-        <main
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            minHeight: '100dvh',
-            display: 'grid',
-            placeItems: 'center',
-          }}
-        >
-          <div style={{ textAlign: 'center' }}>
-            <div
-              style={{
-                width: 34,
-                height: 34,
-                margin: '0 auto 0.9rem',
-                borderRadius: '50%',
-                border: '2px solid var(--border-hairline)',
-                borderTopColor: 'var(--accent)',
-                animation: 'spin 0.75s linear infinite',
-              }}
+
+      {/* Top Page-Transition Progress Beam */}
+      <div
+        ref={transitionBarRef}
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 2.5,
+          zIndex: 110,
+          transformOrigin: 'left center',
+          background: 'linear-gradient(90deg, var(--accent), var(--emerald))',
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      />
+
+      <AnimatePresence mode="wait">
+        {isCheckingAuth ? (
+          <SplashLoader key="splash" />
+        ) : !isAuthenticated ? (
+          <motion.div
+            key="auth-view"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '100%' }}
+          >
+            <AuthFlow
+              initialScreen="login"
+              onAuthSuccess={handleAuthSuccess}
+              themeToggle={<ThemeToggle resolved={resolved} onToggle={toggleScheme} />}
             />
-            <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem' }}>
-              Verifying Cognito session...
-            </p>
-          </div>
-        </main>
-      ) : !isAuthenticated ? (
-        <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '100%' }}>
-          <AuthFlow initialScreen="login" onAuthSuccess={handleAuthSuccess} />
-        </div>
-      ) : (
-        <div className="fintech-shell">
-          {/* Compact Left Icon Navigation Rail matching Screenshot */}
-          <aside className="icon-rail" aria-label="Primary navigation">
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
-              {/* Top Emerald/Orange Hex Brand Emblem */}
-              <button
-                type="button"
-                aria-label="Go to Dashboard"
-                onClick={() => setActiveTab('home')}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="app-shell"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fintech-shell"
+          >
+            {/* Compact Left Icon Navigation Rail matching Screenshot */}
+            <aside className="icon-rail" aria-label="Primary navigation">
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
+                {/* Top Emerald/Orange Hex Brand Emblem */}
+                <button
+                  type="button"
+                  aria-label="Go to Dashboard"
+                  onClick={() => navigateToTab('home')}
                 style={{
                   width: 42,
                   height: 42,
@@ -270,13 +333,14 @@ export default function App() {
                   const Icon = item.icon;
                   const active = activeTab === item.id;
                   return (
-                    <button
+                    <motion.button
                       key={item.id}
                       type="button"
+                      whileTap={{ scale: 0.9 }}
                       title={item.label}
                       aria-label={item.label}
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => setActiveTab(item.id)}
+                      onClick={() => navigateToTab(item.id)}
                       style={{
                         position: 'relative',
                         width: 42,
@@ -297,7 +361,7 @@ export default function App() {
                       }}
                     >
                       <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
-                    </button>
+                    </motion.button>
                   );
                 })}
 
@@ -362,7 +426,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-label="Go to Dashboard"
-                  onClick={() => setActiveTab('home')}
+                  onClick={() => navigateToTab('home')}
                   style={{
                     width: 36,
                     height: 36,
@@ -390,7 +454,7 @@ export default function App() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    if (activeTab !== 'expenses') setActiveTab('expenses');
+                    if (activeTab !== 'expenses') navigateToTab('expenses');
                   }}
                   style={{
                     display: 'flex',
@@ -398,7 +462,7 @@ export default function App() {
                     gap: '0.55rem',
                     padding: '0.28rem 0.35rem 0.28rem 0.9rem',
                     borderRadius: 999,
-                    background: 'rgba(26, 22, 19, 0.85)',
+                    background: 'var(--surface-pill)',
                     border: '1px solid var(--border-hairline)',
                     backdropFilter: 'blur(12px)',
                   }}
@@ -433,7 +497,7 @@ export default function App() {
                       padding: '0.32rem 0.72rem',
                       borderRadius: 999,
                       border: '1px solid var(--border-hairline)',
-                      background: 'rgba(255, 255, 255, 0.06)',
+                      background: 'var(--surface-hover)',
                       color: 'var(--ink-secondary)',
                       fontSize: '0.74rem',
                       fontWeight: 600,
@@ -448,6 +512,8 @@ export default function App() {
 
               {/* Right Utility Buttons & User Profile Pill */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <ThemeToggle resolved={resolved} onToggle={toggleScheme} />
+
                 <button
                   type="button"
                   title={lastSyncNote || 'Sync with DynamoDB'}
@@ -458,7 +524,7 @@ export default function App() {
                     height: 38,
                     borderRadius: '50%',
                     border: '1px solid var(--border-hairline)',
-                    background: 'rgba(26, 22, 19, 0.85)',
+                    background: 'var(--surface-pill)',
                     color: 'var(--ink-primary)',
                     display: 'grid',
                     placeItems: 'center',
@@ -475,14 +541,14 @@ export default function App() {
                   type="button"
                   title={lastSyncNote || 'Cloud sync status'}
                   aria-label="Sync notifications"
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => navigateToTab('profile')}
                   style={{
                     position: 'relative',
                     width: 38,
                     height: 38,
                     borderRadius: '50%',
                     border: '1px solid var(--border-hairline)',
-                    background: 'rgba(26, 22, 19, 0.85)',
+                    background: 'var(--surface-pill)',
                     color: 'var(--ink-primary)',
                     display: 'grid',
                     placeItems: 'center',
@@ -507,7 +573,7 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => navigateToTab('profile')}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -515,7 +581,7 @@ export default function App() {
                     padding: '0.24rem 0.65rem 0.24rem 0.28rem',
                     borderRadius: 999,
                     border: '1px solid var(--border-hairline)',
-                    background: 'rgba(26, 22, 19, 0.88)',
+                    background: 'var(--surface-pill)',
                     color: 'var(--ink-primary)',
                     cursor: 'pointer',
                   }}
@@ -557,15 +623,17 @@ export default function App() {
               </div>
             </header>
 
-            {/* Active Workspace View */}
-            <main>
-              <AnimatePresence mode="popLayout" initial={false}>
+            {/* Active Workspace View with Directional Cinematic Page Transition */}
+            <main style={{ overflowX: 'clip' }}>
+              <AnimatePresence mode="popLayout" custom={direction} initial={false}>
                 <motion.div
                   key={activeTab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  custom={direction}
+                  variants={pageVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {activeTab === 'home' && (
                     <DashboardView
@@ -577,7 +645,7 @@ export default function App() {
                       searchQuery={searchQuery}
                       onSyncNow={() => loadExpenses(currentUserId)}
                       onAddExpense={() => setIsAddOpen(true)}
-                      onSeeAll={(tab) => setActiveTab(tab)}
+                      onSeeAll={(tab) => navigateToTab(tab)}
                       onPromptDelete={(exp) => setExpenseToDelete(exp)}
                     />
                   )}
@@ -598,6 +666,8 @@ export default function App() {
                       userEmail={userEmail}
                       userId={currentUserId}
                       expenses={expenses}
+                      schemePref={pref}
+                      onSchemeChange={setSchemePreference}
                       onUpdateUsername={(name) => setUserName(name)}
                       onLogout={handleLogout}
                     />
@@ -618,7 +688,7 @@ export default function App() {
                   type="button"
                   whileTap={{ scale: 0.92 }}
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => navigateToTab(item.id)}
                   style={{
                     position: 'relative',
                     display: 'flex',
@@ -687,7 +757,7 @@ export default function App() {
                   type="button"
                   whileTap={{ scale: 0.92 }}
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => navigateToTab(item.id)}
                   style={{
                     position: 'relative',
                     display: 'flex',
@@ -734,13 +804,14 @@ export default function App() {
             onSaveExpense={handleSaveExpense}
           />
 
-          <DeleteDialog
-            expense={expenseToDelete}
-            onConfirm={handleConfirmDelete}
-            onCancel={() => setExpenseToDelete(null)}
-          />
-        </div>
-      )}
+            <DeleteDialog
+              expense={expenseToDelete}
+              onConfirm={handleConfirmDelete}
+              onCancel={() => setExpenseToDelete(null)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

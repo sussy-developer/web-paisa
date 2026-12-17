@@ -21,9 +21,15 @@ interface Particle {
  * 2. Lightweight <canvas> warm-stone & muted-ember drift field
  * Automatically pauses when tab is hidden and stops motion under prefers-reduced-motion.
  */
-export function AmbientBackground() {
+interface AmbientBackgroundProps {
+  scheme?: 'light' | 'dark';
+}
+
+export function AmbientBackground({ scheme = 'dark' }: AmbientBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const schemeRef = useRef<'light' | 'dark'>(scheme);
+  schemeRef.current = scheme;
 
   // 1. GSAP slow breathing thermal light drift
   useGSAP(
@@ -134,15 +140,21 @@ export function AmbientBackground() {
           else ctx.lineTo(x, y);
         }
 
+        const isLight = schemeRef.current === 'light';
         ctx.strokeStyle =
           ribbon === 0
-            ? 'rgba(224, 109, 59, 0.065)'
-            : 'rgba(236, 232, 225, 0.035)';
+            ? isLight
+              ? 'rgba(222, 88, 18, 0.11)'
+              : 'rgba(224, 109, 59, 0.065)'
+            : isLight
+              ? 'rgba(24, 20, 17, 0.055)'
+              : 'rgba(236, 232, 225, 0.035)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
 
       // Draw & update subtle floating motes
+      const isLight = schemeRef.current === 'light';
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         if (animate) {
@@ -169,7 +181,9 @@ export function AmbientBackground() {
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(pointer.x, pointer.y);
-              ctx.strokeStyle = `rgba(224, 109, 59, ${proximity * 0.11})`;
+              ctx.strokeStyle = isLight
+                ? `rgba(222, 88, 18, ${proximity * 0.16})`
+                : `rgba(224, 109, 59, ${proximity * 0.11})`;
               ctx.lineWidth = 0.8;
               ctx.stroke();
             }
@@ -179,8 +193,12 @@ export function AmbientBackground() {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = p.isEmber
-          ? `rgba(224, 109, 59, ${drawAlpha})`
-          : `rgba(236, 232, 225, ${drawAlpha * 0.55})`;
+          ? isLight
+            ? `rgba(222, 88, 18, ${drawAlpha * 0.85})`
+            : `rgba(224, 109, 59, ${drawAlpha})`
+          : isLight
+            ? `rgba(68, 60, 52, ${drawAlpha * 0.35})`
+            : `rgba(236, 232, 225, ${drawAlpha * 0.55})`;
         ctx.fill();
       }
     };

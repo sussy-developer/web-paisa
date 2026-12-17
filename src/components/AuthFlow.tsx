@@ -13,6 +13,7 @@ export type AuthScreen = 'getStarted' | 'login' | 'signup' | 'verifyEmail';
 interface AuthFlowProps {
   initialScreen?: AuthScreen;
   onAuthSuccess: () => void;
+  themeToggle?: React.ReactNode;
 }
 
 const SAMPLE_ENTRIES = [
@@ -21,7 +22,7 @@ const SAMPLE_ENTRIES = [
   { id: 's3', title: 'Electricity utility bill', category: 'bills', date: 'Sample entry', amount: '-₹1,420.00' },
 ];
 
-export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowProps) {
+export function AuthFlow({ initialScreen = 'login', onAuthSuccess, themeToggle }: AuthFlowProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<AuthScreen>(
     initialScreen === 'getStarted' ? 'login' : initialScreen
@@ -204,16 +205,25 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
           <div className="auth-brand-block">
             <div
               className="auth-stagger"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '1rem' }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.7rem',
+                marginBottom: '1rem',
+              }}
             >
-              <img
-                src="/favicon.png"
-                alt="Paisa Ledger icon"
-                style={{ width: 32, height: 32, borderRadius: 8 }}
-              />
-              <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
-                Paisa Ledger
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <img
+                  src="/favicon.png"
+                  alt="Paisa Ledger icon"
+                  style={{ width: 32, height: 32, borderRadius: 8 }}
+                />
+                <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
+                  Paisa Ledger
+                </span>
+              </div>
+              {themeToggle}
             </div>
 
             <h1
@@ -261,7 +271,7 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
                 flexWrap: 'wrap',
                 padding: '0.8rem 1rem',
                 borderBottom: '1px solid var(--border-hairline)',
-                background: '#0E0F13',
+                background: 'var(--surface-header)',
               }}
             >
               <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
@@ -350,7 +360,7 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
                 gap: '0.25rem',
                 padding: '0.25rem',
                 borderRadius: 10,
-                background: '#0B0B0E',
+                background: 'var(--surface-input)',
                 border: '1px solid var(--border-hairline)',
                 marginBottom: '1.5rem',
               }}

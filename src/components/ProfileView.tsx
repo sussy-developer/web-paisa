@@ -5,7 +5,10 @@ import {
   Check,
   Edit3,
   LogOut,
+  Monitor,
+  Moon,
   Shield,
+  Sun,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -17,15 +20,24 @@ import {
   type Expense,
   type TimeRange,
 } from '../types/expense';
+import type { ColorSchemePref } from '../utils/theme';
 
 interface ProfileViewProps {
   userName: string;
   userEmail: string;
   userId: string;
   expenses: Expense[];
+  schemePref: ColorSchemePref;
+  onSchemeChange: (pref: ColorSchemePref) => void;
   onUpdateUsername: (newName: string) => void;
   onLogout: () => Promise<void>;
 }
+
+const APPEARANCE_MODES: { id: ColorSchemePref; label: string; icon: typeof Sun }[] = [
+  { id: 'light dark', label: 'System', icon: Monitor },
+  { id: 'light', label: 'Light', icon: Sun },
+  { id: 'dark', label: 'Dark', icon: Moon },
+];
 
 const WIDGET_PERIODS: { id: TimeRange; label: string }[] = [
   { id: 'month', label: 'Month' },
@@ -38,6 +50,8 @@ export function ProfileView({
   userEmail,
   userId,
   expenses,
+  schemePref,
+  onSchemeChange,
   onUpdateUsername,
   onLogout,
 }: ProfileViewProps) {
@@ -86,13 +100,83 @@ export function ProfileView({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <header>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 600 }}>
-          Account &amp; Sync
-        </h1>
-        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: '0.15rem' }}>
-          Manage your Cognito identity and inspect shared AWS cloud configuration.
-        </p>
+      <header
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          gap: '1rem',
+        }}
+      >
+        <div>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 600 }}>
+            Account &amp; Sync
+          </h1>
+          <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: '0.15rem' }}>
+            Manage your Cognito identity, theme preference, and shared AWS cloud configuration.
+          </p>
+        </div>
+
+        {/* 3-State Appearance Switcher per Modern Web Guidance */}
+        <div
+          role="tablist"
+          aria-label="Color theme preference"
+          style={{
+            display: 'inline-flex',
+            padding: '0.24rem',
+            borderRadius: 12,
+            background: 'var(--surface-input)',
+            border: '1px solid var(--border-hairline)',
+            gap: '0.2rem',
+          }}
+        >
+          {APPEARANCE_MODES.map((m) => {
+            const Icon = m.icon;
+            const active = schemePref === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onSchemeChange(m.id)}
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.38rem 0.72rem',
+                  borderRadius: 9,
+                  border: 'none',
+                  background: 'transparent',
+                  color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  fontFamily: 'inherit',
+                  cursor: 'pointer',
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="profile-theme-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 9,
+                      background: 'var(--surface-elevated)',
+                      border: '1px solid var(--border-strong)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <Icon size={13} style={{ position: 'relative', zIndex: 1 }} />
+                <span style={{ position: 'relative', zIndex: 1 }}>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {/* Account Identity Panel */}
@@ -220,7 +304,7 @@ export function ProfileView({
                 gap: '0.2rem',
                 padding: '0.2rem',
                 borderRadius: 8,
-                background: '#0B0C0F',
+                background: 'var(--surface-input)',
                 border: '1px solid var(--border-hairline)',
               }}
             >

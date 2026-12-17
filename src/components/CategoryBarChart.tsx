@@ -107,7 +107,7 @@ export function CategoryBarChart({
         }}
       >
         <div>
-          <p style={{ fontSize: '0.92rem', fontWeight: 500, color: '#D7CEC6' }}>
+          <p style={{ fontSize: '0.92rem', fontWeight: 500, color: 'var(--ink-secondary)' }}>
             Category Spend
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.2rem' }}>
@@ -186,10 +186,10 @@ export function CategoryBarChart({
                       padding: '0.18rem 0.5rem',
                       borderRadius: 999,
                       background: 'var(--emerald)',
-                      color: '#071F14',
+                      color: '#FFFFFF',
                       fontSize: '0.71rem',
                       fontWeight: 700,
-                      boxShadow: '0 4px 16px rgba(43, 212, 136, 0.45)',
+                      boxShadow: '0 4px 16px rgba(43, 212, 136, 0.35)',
                     }
                   : {
                       fontSize: '0.71rem',
@@ -213,15 +213,15 @@ export function CategoryBarChart({
                   ? '2px solid #74F2B7'
                   : '1.5px solid rgba(255, 132, 62, 0.42)',
                 background: bar.isPeak
-                  ? 'linear-gradient(180deg, rgba(43, 212, 136, 0.92) 0%, rgba(16, 72, 48, 0.4) 100%)'
-                  : 'linear-gradient(180deg, rgba(96, 62, 42, 0.5) 0%, rgba(28, 22, 19, 0.35) 100%)',
+                  ? 'linear-gradient(180deg, rgba(43, 212, 136, 0.92) 0%, rgba(16, 72, 48, 0.45) 100%)'
+                  : 'linear-gradient(180deg, rgba(222, 88, 18, 0.38) 0%, rgba(222, 88, 18, 0.1) 100%)',
               }}
             />
 
             <span
               style={{
                 fontSize: '0.68rem',
-                color: bar.isPeak ? '#ECE8E1' : 'var(--ink-secondary)',
+                color: bar.isPeak ? 'var(--ink-primary)' : 'var(--ink-secondary)',
                 fontWeight: bar.isPeak ? 600 : 500,
                 whiteSpace: 'nowrap',
                 maxWidth: '100%',

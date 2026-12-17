@@ -111,9 +111,9 @@ export function WalletCardStack({
               gap: '0.3rem',
               padding: '0.34rem 0.8rem',
               borderRadius: 999,
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              background: 'rgba(255, 255, 255, 0.16)',
-              color: '#FFFFFF',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--surface-pill)',
+              color: 'var(--ink-primary)',
               fontSize: '0.78rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -268,7 +268,7 @@ export function WalletCardStack({
               </div>
             </div>
 
-            <p style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', marginBottom: '0.2rem' }}>
+            <p style={{ fontSize: '0.78rem', color: '#A1958B', marginBottom: '0.2rem' }}>
               Synced Spend
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -278,6 +278,7 @@ export function WalletCardStack({
                   fontFamily: 'var(--font-display)',
                   fontSize: '1.55rem',
                   fontWeight: 600,
+                  color: '#F6F3EE',
                 }}
               >
                 {formatRupee(total)}
@@ -315,8 +316,8 @@ export function WalletCardStack({
             onClick={onSyncNow}
             disabled={syncing}
             style={{
-              background: 'rgba(255, 255, 255, 0.1)',
-              borderColor: 'rgba(255, 255, 255, 0.14)',
+              background: 'var(--surface-pill)',
+              borderColor: 'var(--border-strong)',
               borderRadius: 999,
             }}
           >
@@ -360,7 +361,7 @@ export function WalletCardStack({
             style={{
               background: 'none',
               border: 'none',
-              color: '#E6DDD5',
+              color: 'var(--ink-secondary)',
               fontSize: '0.78rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -375,7 +376,7 @@ export function WalletCardStack({
             style={{
               padding: '1.35rem 1rem',
               borderRadius: 14,
-              background: 'rgba(20, 17, 15, 0.72)',
+              background: 'var(--surface-subrow)',
               border: '1px solid var(--border-hairline)',
               textAlign: 'center',
               color: 'var(--ink-secondary)',
@@ -408,8 +409,8 @@ export function WalletCardStack({
                       gap: '0.65rem',
                       padding: '0.65rem 0.78rem',
                       borderRadius: 14,
-                      background: 'rgba(28, 23, 20, 0.76)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--surface-subrow)',
+                      border: '1px solid var(--border-hairline)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.68rem', minWidth: 0 }}>
