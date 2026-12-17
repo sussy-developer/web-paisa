@@ -26,6 +26,7 @@ import { AnalyticsView } from './components/AnalyticsView';
 import { ProfileView } from './components/ProfileView';
 import { AddExpenseDialog } from './components/AddExpenseDialog';
 import { DeleteDialog } from './components/DeleteDialog';
+import { triggerEmberBurst } from './utils/cinematicFx';
 import {
   CUSTOM_NAME_KEY,
   clearLocalExpenseCache,
@@ -172,6 +173,7 @@ export default function App() {
     setLastSyncNote(
       syncedToCloud ? 'Synced with DynamoDB' : 'Saved offline'
     );
+    triggerEmberBurst(undefined, undefined, syncedToCloud ? 'emerald' : 'orange');
   };
 
   const handleConfirmDelete = async (id: string) => {

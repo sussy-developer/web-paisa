@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { animate } from 'animejs';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDownLeft,
@@ -13,6 +15,7 @@ import {
   type Expense,
 } from '../types/expense';
 import { CategoryIcon } from './CategoryIcon';
+import { prefersReducedMotion, triggerEmberBurst } from '../utils/cinematicFx';
 
 interface WalletCardStackProps {
   expenses: Expense[];
@@ -31,17 +34,56 @@ export function WalletCardStack({
   onViewAll,
   onPromptDelete,
 }: WalletCardStackProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+
   const { total, breakdown } = computeAnalyticsBreakdown(expenses, 'all');
   const recentFour = expenses.slice(0, 4);
 
   const backCardTwo = breakdown[1] || { label: 'Shopping', formattedAmount: '₹0.00' };
   const backCardOne = breakdown[0] || { label: 'Food & Dining', formattedAmount: '₹0.00' };
 
+  const fireSheenSweep = () => {
+    if (!sheenRef.current || prefersReducedMotion()) return;
+    animate(sheenRef.current, {
+      translateX: ['-120%', '220%'],
+      opacity: [0, 0.75, 0],
+      duration: 780,
+      ease: 'inOutQuart',
+    });
+  };
+
+  const handleCardMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!cardRef.current || prefersReducedMotion() || e.pointerType !== 'mouse') return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -9;
+    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 11;
+    animate(cardRef.current, {
+      rotateX: rx,
+      rotateY: ry,
+      scale: 1.015,
+      duration: 240,
+      ease: 'outQuad',
+    });
+  };
+
+  const handleCardLeave = () => {
+    if (!cardRef.current || prefersReducedMotion()) return;
+    animate(cardRef.current, {
+      rotateX: 0,
+      rotateY: 0,
+      scale: 1,
+      duration: 460,
+      ease: 'outElastic(1, 0.65)',
+    });
+  };
+
   return (
     <aside
       className="bento-right-panel"
       aria-label="Cards and Recent Transactions"
       style={{
+        width: '100%',
         padding: '1.3rem',
         display: 'flex',
         flexDirection: 'column',
@@ -144,19 +186,44 @@ export function WalletCardStack({
             </span>
           </div>
 
-          {/* Front Primary Frosted Obsidian Card */}
+          {/* Front Primary Frosted Obsidian Card (Interactive Holographic Tilt + Sheen) */}
           <div
+            ref={cardRef}
+            onPointerEnter={fireSheenSweep}
+            onPointerMove={handleCardMove}
+            onPointerLeave={handleCardLeave}
+            onClick={fireSheenSweep}
             style={{
               position: 'relative',
               zIndex: 2,
+              overflow: 'hidden',
               borderRadius: 18,
               padding: '1.15rem 1.2rem',
               background:
                 'linear-gradient(150deg, rgba(44, 33, 27, 0.94) 0%, rgba(20, 16, 15, 0.97) 100%)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
               boxShadow: '0 14px 30px rgba(0, 0, 0, 0.45)',
+              transformStyle: 'preserve-3d',
+              transform: 'perspective(850px)',
+              cursor: 'pointer',
             }}
           >
+            {/* Diagonal Anime.js specular sheen streak */}
+            <div
+              ref={sheenRef}
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '-40%',
+                left: 0,
+                width: '48%',
+                height: '190%',
+                background:
+                  'linear-gradient(105deg, transparent 15%, rgba(255, 232, 210, 0.22) 50%, transparent 85%)',
+                transform: 'translateX(-120%) skewX(-18deg)',
+                pointerEvents: 'none',
+              }}
+            />
             <div
               style={{
                 display: 'flex',
@@ -264,7 +331,10 @@ export function WalletCardStack({
           <button
             type="button"
             className="btn-primary"
-            onClick={onAddExpense}
+            onClick={(e) => {
+              triggerEmberBurst(e.clientX || undefined, e.clientY || undefined, 'orange');
+              onAddExpense();
+            }}
             style={{ borderRadius: 999 }}
           >
             <ArrowUpRight size={15} />

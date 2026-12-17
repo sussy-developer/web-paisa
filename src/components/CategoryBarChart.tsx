@@ -88,6 +88,7 @@ export function CategoryBarChart({
       className="bento-card"
       aria-label="Category Spend Pillars"
       style={{
+        width: '100%',
         padding: '1.25rem 1.35rem',
         display: 'flex',
         flexDirection: 'column',

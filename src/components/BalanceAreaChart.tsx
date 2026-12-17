@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { animate, createScope, svg } from 'animejs';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import {
@@ -8,6 +9,7 @@ import {
   parseNumericAmount,
   type Expense,
 } from '../types/expense';
+import { prefersReducedMotion } from '../utils/cinematicFx';
 
 gsap.registerPlugin(useGSAP);
 
@@ -170,21 +172,38 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
     return { linePath: line, areaPath: area };
   }, [coords, plotH]);
 
-  // Animate chart stroke on range change via GSAP
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.area-stroke-path', {
-          opacity: 0,
-          y: 8,
-          duration: 0.55,
-          ease: 'power3.out',
+  // Anime.js laser-trace SVG draw + glowing active beacon sonar pulse
+  useEffect(() => {
+    if (!scopeRef.current || prefersReducedMotion()) return;
+
+    const scope = createScope({ root: scopeRef }).add(() => {
+      if (linePath) {
+        animate(svg.createDrawable('.area-stroke-drawable'), {
+          draw: ['0 0', '0 1'],
+          duration: 920,
+          ease: 'outExpo',
         });
+      }
+
+      animate('.area-fill-surface', {
+        opacity: [0, 1],
+        duration: 720,
+        delay: 140,
+        ease: 'outQuad',
       });
-    },
-    { scope: scopeRef, dependencies: [range, linePath] }
-  );
+
+      animate('.active-beacon-halo', {
+        scale: [0.85, 1.45],
+        opacity: [0.65, 0.08],
+        duration: 1600,
+        loop: true,
+        alternate: true,
+        ease: 'inOutSine',
+      });
+    });
+
+    return () => scope.revert();
+  }, [range, linePath]);
 
   // Default highlight index is the peak or last point with data
   const defaultActiveIndex = useMemo(() => {
@@ -366,17 +385,17 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
 
           {/* Warm Orange Gradient Fill + Crisp Line */}
           {areaPath && (
-            <path d={areaPath} fill="url(#emberAreaGrad)" className="area-stroke-path" />
+            <path d={areaPath} fill="url(#emberAreaGrad)" className="area-fill-surface" />
           )}
           {linePath && (
             <path
               d={linePath}
               fill="none"
               stroke="#F3ECE4"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeLinejoin="round"
               strokeLinecap="round"
-              className="area-stroke-path"
+              className="area-stroke-drawable"
             />
           )}
 
@@ -392,18 +411,20 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
                 strokeDasharray="3 3"
               />
               <circle
+                className="active-beacon-halo"
+                cx={activePoint.x}
+                cy={activePoint.y}
+                r="11"
+                fill="none"
+                stroke="rgba(255, 132, 62, 0.65)"
+                style={{ transformOrigin: `${activePoint.x}px ${activePoint.y}px` }}
+              />
+              <circle
                 cx={activePoint.x}
                 cy={activePoint.y}
                 r="5.5"
                 fill="#FFFFFF"
                 filter="url(#dotGlow)"
-              />
-              <circle
-                cx={activePoint.x}
-                cy={activePoint.y}
-                r="9.5"
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.28)"
               />
             </g>
           )}

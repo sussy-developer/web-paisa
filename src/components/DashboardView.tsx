@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react';
+import { animate, createScope, createTimeline, stagger } from 'animejs';
 import { Plus } from 'lucide-react';
 import type { Expense, TabKey } from '../types/expense';
 import { BalanceAreaChart } from './BalanceAreaChart';
 import { CategoryBarChart } from './CategoryBarChart';
 import { WalletCardStack } from './WalletCardStack';
 import { CategoryIcon } from './CategoryIcon';
+import { prefersReducedMotion, triggerEmberBurst } from '../utils/cinematicFx';
 
 interface DashboardViewProps {
   userName: string;
@@ -40,18 +43,57 @@ export function DashboardView({
       })
     : expenses;
 
+  const dashRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dashRef.current || prefersReducedMotion()) return;
+
+    const scope = createScope({ root: dashRef }).add(() => {
+      createTimeline({ defaults: { ease: 'outExpo' } })
+        .add('.hud-reveal', {
+          translateY: [22, 0],
+          scale: [0.97, 1],
+          opacity: [0, 1],
+          duration: 640,
+          delay: stagger(70),
+        });
+
+      animate('.promo-ring-a', {
+        translateY: [-6, 6],
+        rotate: [-4, 6],
+        duration: 4200,
+        loop: true,
+        alternate: true,
+        ease: 'inOutSine',
+      });
+
+      animate('.promo-ring-b', {
+        translateX: [-6, 6],
+        scale: [0.96, 1.04],
+        duration: 5100,
+        loop: true,
+        alternate: true,
+        ease: 'inOutSine',
+      });
+    });
+
+    return () => scope.revert();
+  }, []);
+
   return (
-    <div className="bento-master-grid">
+    <div ref={dashRef} className="bento-master-grid">
       {/* Left/Center 2-Row Bento Stack */}
       <div className="bento-left-stack">
         {/* Top Wide Total Spending Area Chart */}
-        <BalanceAreaChart expenses={scopedExpenses} />
+        <div className="hud-reveal">
+          <BalanceAreaChart expenses={scopedExpenses} />
+        </div>
 
         {/* Bottom 2-Card Split: Highlight Orange CTA Card + Vertical Bar Chart */}
         <div className="bento-bottom-split">
           {/* Bottom-Left Highlight Orange Gradient Card matching Reference */}
           <section
-            className="bento-promo-card"
+            className="bento-promo-card hud-reveal"
             aria-label="Quick expense action"
             style={{
               padding: '1.35rem',
@@ -63,6 +105,7 @@ export function DashboardView({
           >
             {/* Subtle overlapping sculpted rings graphic matching bottom-right of reference */}
             <div
+              className="promo-ring-a"
               aria-hidden="true"
               style={{
                 position: 'absolute',
@@ -78,6 +121,7 @@ export function DashboardView({
               }}
             />
             <div
+              className="promo-ring-b"
               aria-hidden="true"
               style={{
                 position: 'absolute',
@@ -159,7 +203,10 @@ export function DashboardView({
 
             <button
               type="button"
-              onClick={onAddExpense}
+              onClick={(e) => {
+                triggerEmberBurst(e.clientX || undefined, e.clientY || undefined, 'orange');
+                onAddExpense();
+              }}
               style={{
                 position: 'relative',
                 zIndex: 1,
@@ -182,22 +229,26 @@ export function DashboardView({
           </section>
 
           {/* Bottom-Center Category Spend Bar Chart matching Investments Card */}
-          <CategoryBarChart
-            expenses={scopedExpenses}
-            onOpenAnalytics={() => onSeeAll('analytics')}
-          />
+          <div className="hud-reveal" style={{ display: 'flex', minWidth: 0 }}>
+            <CategoryBarChart
+              expenses={scopedExpenses}
+              onOpenAnalytics={() => onSeeAll('analytics')}
+            />
+          </div>
         </div>
       </div>
 
       {/* Right Full-Height Stacked Card + Recent Transactions Panel */}
-      <WalletCardStack
-        expenses={scopedExpenses}
-        syncing={syncing}
-        onAddExpense={onAddExpense}
-        onSyncNow={onSyncNow}
-        onViewAll={() => onSeeAll('expenses')}
-        onPromptDelete={onPromptDelete}
-      />
+      <div className="hud-reveal" style={{ display: 'flex', minWidth: 0 }}>
+        <WalletCardStack
+          expenses={scopedExpenses}
+          syncing={syncing}
+          onAddExpense={onAddExpense}
+          onSyncNow={onSyncNow}
+          onViewAll={() => onSeeAll('expenses')}
+          onPromptDelete={onPromptDelete}
+        />
+      </div>
     </div>
   );
 }
