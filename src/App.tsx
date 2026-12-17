@@ -557,13 +557,13 @@ export default function App() {
 
             {/* Active Workspace View */}
             <main>
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={activeTab}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {activeTab === 'home' && (
                     <DashboardView
@@ -611,12 +611,14 @@ export default function App() {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
+                  whileTap={{ scale: 0.92 }}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setActiveTab(item.id)}
                   style={{
+                    position: 'relative',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -633,14 +635,29 @@ export default function App() {
                     cursor: 'pointer',
                   }}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="mobile-tab-indicator"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      style={{
+                        position: 'absolute',
+                        top: -5,
+                        width: 20,
+                        height: 2.5,
+                        borderRadius: 999,
+                        background: 'var(--accent)',
+                      }}
+                    />
+                  )}
                   <Icon size={18} />
                   <span>{item.label.split(' ')[0]}</span>
-                </button>
+                </motion.button>
               );
             })}
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
               aria-label="Add Expense"
               onClick={() => setIsAddOpen(true)}
               style={{
@@ -657,18 +674,20 @@ export default function App() {
               }}
             >
               <Plus size={20} strokeWidth={2.4} />
-            </button>
+            </motion.button>
 
             {NAV_ITEMS.slice(2).map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
+                  whileTap={{ scale: 0.92 }}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setActiveTab(item.id)}
                   style={{
+                    position: 'relative',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -685,9 +704,23 @@ export default function App() {
                     cursor: 'pointer',
                   }}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="mobile-tab-indicator"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      style={{
+                        position: 'absolute',
+                        top: -5,
+                        width: 20,
+                        height: 2.5,
+                        borderRadius: 999,
+                        background: 'var(--accent)',
+                      }}
+                    />
+                  )}
                   <Icon size={18} />
                   <span>{item.label.split(' ')[0]}</span>
-                </button>
+                </motion.button>
               );
             })}
           </nav>

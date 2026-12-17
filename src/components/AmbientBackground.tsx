@@ -85,18 +85,18 @@ export function AmbientBackground() {
     let pointer = { x: -9999, y: -9999, active: false };
 
     const particles: Particle[] = [];
-    const COUNT = 46;
 
     const initParticles = () => {
+      const targetCount = width < 768 ? 20 : 40;
       particles.length = 0;
-      for (let i = 0; i < COUNT; i++) {
+      for (let i = 0; i < targetCount; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: -0.08 - Math.random() * 0.18,
-          radius: 0.9 + Math.random() * 1.4,
-          alpha: 0.12 + Math.random() * 0.34,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -0.07 - Math.random() * 0.16,
+          radius: 0.9 + Math.random() * 1.35,
+          alpha: 0.12 + Math.random() * 0.32,
           isEmber: i % 3 === 0,
           phase: Math.random() * Math.PI * 2,
         });
@@ -104,7 +104,7 @@ export function AmbientBackground() {
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -125,7 +125,7 @@ export function AmbientBackground() {
         const amp = ribbon === 0 ? 22 : 28;
         const speed = ribbon === 0 ? 0.25 : -0.18;
 
-        for (let x = 0; x <= width; x += 28) {
+        for (let x = 0; x <= width; x += 40) {
           const wave =
             Math.sin(x * 0.0032 + timeSec * speed + ribbon * 1.8) * amp +
             Math.cos(x * 0.0015 - timeSec * 0.14) * 10;

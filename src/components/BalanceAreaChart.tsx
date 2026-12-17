@@ -430,11 +430,14 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
 
         {/* White Floating Callout Pill matching Reference Screenshot */}
         {activePoint && (
-          <div
-            style={{
-              position: 'absolute',
+          <motion.div
+            animate={{
               left: `clamp(20%, ${(activePoint.x / W) * 100}%, 78%)`,
               top: `max(4px, ${(activePoint.y / H) * 100 - 26}%)`,
+            }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.5 }}
+            style={{
+              position: 'absolute',
               transform: 'translate(-50%, -45%)',
               background: '#FFFFFF',
               color: '#171311',
@@ -443,7 +446,6 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
               boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45)',
               pointerEvents: 'none',
               whiteSpace: 'nowrap',
-              transition: 'left 140ms ease, top 140ms ease',
             }}
           >
             <div
@@ -465,7 +467,7 @@ export function BalanceAreaChart({ expenses }: BalanceAreaChartProps) {
             >
               {formatRupee(activePoint.value)}
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
 

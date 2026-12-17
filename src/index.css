@@ -65,9 +65,21 @@
   .num-tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  button,
+  a,
+  [role='tab'] {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
-/* Native <dialog> scroll containment & backdrop */
+/* Native <dialog> top-layer scroll containment & smooth @starting-style entry */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -78,13 +90,56 @@ dialog:modal {
   padding: 0;
   max-width: min(92vw, 460px);
   width: 100%;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal {
+    transform: translateY(10px) scale(0.97);
+  }
+  dialog[open] {
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    dialog[open] {
+      transform: translateY(12px) scale(0.96);
+    }
+  }
 }
 
 dialog::backdrop {
-  background: rgba(6, 5, 4, 0.78);
+  background: rgba(6, 5, 4, 0);
   backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background: rgba(6, 5, 4, 0.78);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background: rgba(6, 5, 4, 0);
+  }
 }
 
 .visually-hidden {
@@ -539,8 +594,11 @@ a:focus-visible {
   .bento-card,
   .bento-card-warm,
   .bento-promo-card,
-  .bento-right-panel {
+  .bento-right-panel,
+  .ledger-panel,
+  .ledger-panel-accent {
     border-radius: 18px;
+    backdrop-filter: blur(8px);
   }
 
   .bento-left-stack {

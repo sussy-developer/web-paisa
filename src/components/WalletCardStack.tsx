@@ -322,11 +322,15 @@ export function WalletCardStack({
                 return (
                   <motion.li
                     key={item.id}
-                    layout
+                    layout="position"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -12 }}
-                    transition={{ duration: 0.18 }}
+                    transition={{
+                      layout: { type: 'spring', stiffness: 420, damping: 34 },
+                      opacity: { duration: 0.18 },
+                      y: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                    }}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
