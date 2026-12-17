@@ -127,6 +127,9 @@ export function AllExpensesView({
           display: 'flex',
           gap: '0.35rem',
           overflowX: 'auto',
+          maxWidth: '100%',
+          minWidth: 0,
+          scrollbarWidth: 'none',
           paddingBottom: '0.25rem',
         }}
       >

@@ -165,11 +165,10 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
             gap: '1rem',
           }}
         >
-          <div style={{ position: 'relative', width: 224, height: 224 }}>
+          <div style={{ position: 'relative', width: 'min(224px, 100%)', aspectRatio: '1 / 1' }}>
             <svg
               viewBox="0 0 220 220"
-              width="224"
-              height="224"
+              style={{ width: '100%', height: '100%', display: 'block' }}
               role="img"
               aria-label="Expense category share donut chart"
             >

@@ -172,6 +172,7 @@ export function CategoryBarChart({
               alignItems: 'center',
               justifyContent: 'flex-end',
               height: '100%',
+              minWidth: 0,
               gap: '0.42rem',
             }}
           >
@@ -218,10 +219,13 @@ export function CategoryBarChart({
 
             <span
               style={{
-                fontSize: '0.72rem',
+                fontSize: '0.68rem',
                 color: bar.isPeak ? '#ECE8E1' : 'var(--ink-secondary)',
                 fontWeight: bar.isPeak ? 600 : 500,
                 whiteSpace: 'nowrap',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
               {bar.label}

@@ -200,8 +200,10 @@ export function ProfileView({
           <div
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
+              gap: '0.6rem',
               marginBottom: '1.15rem',
             }}
           >

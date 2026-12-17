@@ -209,7 +209,7 @@ export default function App() {
           style={{
             position: 'relative',
             zIndex: 1,
-            minHeight: '100vh',
+            minHeight: '100dvh',
             display: 'grid',
             placeItems: 'center',
           }}
@@ -232,7 +232,7 @@ export default function App() {
           </div>
         </main>
       ) : !isAuthenticated ? (
-        <div style={{ position: 'relative', zIndex: 1 }}>
+        <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '100%' }}>
           <AuthFlow initialScreen="login" onAuthSuccess={handleAuthSuccess} />
         </div>
       ) : (

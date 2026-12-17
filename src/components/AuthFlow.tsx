@@ -197,74 +197,59 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
   };
 
   return (
-    <main
-      ref={containerRef}
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '2rem 1.25rem',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 980,
-          width: '100%',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-          gap: '2rem',
-          alignItems: 'center',
-        }}
-      >
+    <main ref={containerRef} className="auth-main">
+      <div className="auth-grid">
         {/* Left Editorial Column + Authentic Specimen Preview */}
-        <section aria-label="Product overview">
-          <div
-            className="auth-stagger"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '1.5rem' }}
-          >
-            <img
-              src="/favicon.png"
-              alt="Paisa Ledger icon"
-              style={{ width: 32, height: 32, borderRadius: 8 }}
-            />
-            <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
-              Paisa Ledger
-            </span>
+        <section className="auth-hero-col" aria-label="Product overview">
+          <div className="auth-brand-block">
+            <div
+              className="auth-stagger"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '1rem' }}
+            >
+              <img
+                src="/favicon.png"
+                alt="Paisa Ledger icon"
+                style={{ width: 32, height: 32, borderRadius: 8 }}
+              />
+              <span style={{ fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
+                Paisa Ledger
+              </span>
+            </div>
+
+            <h1
+              className="auth-stagger"
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(1.65rem, 3.6vw, 2.65rem)',
+                fontWeight: 600,
+                lineHeight: 1.12,
+                letterSpacing: '-0.03em',
+                marginBottom: '0.75rem',
+                maxWidth: '18ch',
+              }}
+            >
+              One personal ledger across phone and browser.
+            </h1>
+
+            <p
+              className="auth-stagger"
+              style={{
+                color: 'var(--ink-secondary)',
+                fontSize: '0.92rem',
+                lineHeight: 1.55,
+                maxWidth: '42ch',
+                marginBottom: '0.5rem',
+              }}
+            >
+              Sign in with the same mobile account. Entries save locally in 0ms and reconcile
+              with Amazon DynamoDB (eu-north-1).
+            </p>
           </div>
-
-          <h1
-            className="auth-stagger"
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 3.6vw, 2.65rem)',
-              fontWeight: 600,
-              lineHeight: 1.12,
-              letterSpacing: '-0.03em',
-              marginBottom: '1rem',
-              maxWidth: '18ch',
-            }}
-          >
-            One personal ledger across phone and browser.
-          </h1>
-
-          <p
-            className="auth-stagger"
-            style={{
-              color: 'var(--ink-secondary)',
-              fontSize: '0.96rem',
-              lineHeight: 1.6,
-              maxWidth: '42ch',
-              marginBottom: '1.75rem',
-            }}
-          >
-            Sign in with the same mobile account. Entries save locally in 0ms and reconcile
-            with Amazon DynamoDB in `eu-north-1`.
-          </p>
 
           {/* Interactive Ledger Preview Specimen */}
           <div
-            className="auth-stagger ledger-panel"
-            style={{ overflow: 'hidden' }}
+            className="auth-stagger auth-specimen-desktop ledger-panel"
+            style={{ overflow: 'hidden', width: '100%', minWidth: 0 }}
             aria-label="Sample synced ledger preview"
           >
             <div
@@ -272,7 +257,9 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '0.8rem 1.05rem',
+                gap: '0.5rem',
+                flexWrap: 'wrap',
+                padding: '0.8rem 1rem',
                 borderBottom: '1px solid var(--border-hairline)',
                 background: '#0E0F13',
               }}
@@ -303,17 +290,17 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: '0.75rem',
-                  padding: '0.72rem 1.05rem',
+                  gap: '0.65rem',
+                  padding: '0.72rem 1rem',
                   borderBottom: '1px solid var(--border-hairline)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0, flex: 1 }}>
                   <CategoryIcon category={row.category} size={14} boxSize={30} />
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <p
                       style={{
-                        fontSize: '0.86rem',
+                        fontSize: '0.85rem',
                         fontWeight: 600,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
@@ -325,7 +312,7 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
                     <p style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>{row.date}</p>
                   </div>
                 </div>
-                <span className="num-tabular" style={{ fontSize: '0.86rem', fontWeight: 600 }}>
+                <span className="num-tabular" style={{ fontSize: '0.85rem', fontWeight: 600, flexShrink: 0 }}>
                   {row.amount}
                 </span>
               </div>
@@ -335,7 +322,8 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                padding: '0.75rem 1.05rem',
+                gap: '0.5rem',
+                padding: '0.75rem 1rem',
                 fontSize: '0.8rem',
                 color: 'var(--ink-secondary)',
                 background: 'rgba(224, 109, 59, 0.04)',
@@ -350,7 +338,7 @@ export function AuthFlow({ initialScreen = 'login', onAuthSuccess }: AuthFlowPro
         </section>
 
         {/* Right Authentication Surface */}
-        <section className="auth-stagger ledger-panel" style={{ padding: '2rem' }}>
+        <section className="auth-stagger auth-form-col auth-card-pad ledger-panel">
           {/* Shared-element Mode Switcher for Login vs Sign Up */}
           {screen !== 'verifyEmail' && (
             <div
