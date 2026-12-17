@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   fetchUserAttributes,
   getCurrentUser,
@@ -6,12 +7,19 @@ import {
 } from 'aws-amplify/auth';
 import {
   BarChart3,
+  Bell,
+  ChevronDown,
   Home,
-  List,
+  LayoutGrid,
+  LogOut,
   Plus,
-  User,
+  RefreshCw,
+  Search,
+  Wallet,
 } from 'lucide-react';
 import { AuthFlow } from './components/AuthFlow';
+import { AmbientBackground } from './components/AmbientBackground';
+import { AnimatedCursor } from './components/AnimatedCursor';
 import { DashboardView } from './components/DashboardView';
 import { AllExpensesView } from './components/AllExpensesView';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -33,13 +41,15 @@ import {
 } from './types/expense';
 
 const NAV_ITEMS: { id: TabKey; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'expenses', label: 'Expenses', icon: List },
+  { id: 'home', label: 'Dashboard', icon: Home },
+  { id: 'expenses', label: 'All Expenses', icon: LayoutGrid },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'profile', label: 'Account & Cards', icon: Wallet },
 ];
 
 export default function App() {
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -50,9 +60,8 @@ export default function App() {
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalExpensesAmount, setTotalExpensesAmount] = useState('₹0.00');
-  const [incomeAmount] = useState('₹0.00');
-  const [remainingAmount] = useState('₹0.00');
 
+  const [searchQuery, setSearchQuery] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [lastSyncNote, setLastSyncNote] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -76,10 +85,10 @@ export default function App() {
       }));
       setExpenses(normalized);
       recalculateTotal(normalized);
-      setLastSyncNote('Synced with AWS DynamoDB');
+      setLastSyncNote('Synced with DynamoDB');
     } catch (err) {
       console.error('Unable to sync expenses:', err);
-      setLastSyncNote('Offline localStorage cache');
+      setLastSyncNote('Offline localStorage');
     } finally {
       setSyncing(false);
     }
@@ -121,6 +130,18 @@ export default function App() {
     initializeUserSession();
   }, [initializeUserSession]);
 
+  // Global Cmd/Ctrl + Space shortcut to focus search bar cleanly
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.code === 'Space') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
   const handleAuthSuccess = async () => {
     setIsCheckingAuth(true);
     await initializeUserSession();
@@ -149,7 +170,7 @@ export default function App() {
     setExpenses(updated);
     recalculateTotal(updated);
     setLastSyncNote(
-      syncedToCloud ? 'Synced to DynamoDB' : 'Saved offline (localStorage)'
+      syncedToCloud ? 'Synced with DynamoDB' : 'Saved offline'
     );
   };
 
@@ -158,7 +179,7 @@ export default function App() {
     setExpenses(updated);
     recalculateTotal(updated);
     setLastSyncNote(
-      syncedToCloud ? 'Deleted from DynamoDB' : 'Removed locally (offline)'
+      syncedToCloud ? 'Synced with DynamoDB' : 'Saved offline'
     );
     setExpenseToDelete(null);
   };
@@ -175,199 +196,432 @@ export default function App() {
     setActiveTab('home');
   };
 
-  if (isCheckingAuth) {
-    return (
-      <main
-        style={{
-          minHeight: '100vh',
-          display: 'grid',
-          placeItems: 'center',
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              margin: '0 auto 1rem',
-              borderRadius: '50%',
-              border: '3px solid rgba(255, 94, 30, 0.25)',
-              borderTopColor: '#FF5E1E',
-              animation: 'spin 0.8s linear infinite',
-            }}
-          />
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Connecting to Cognito &amp; AWS DynamoDB...
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <AuthFlow initialScreen="getStarted" onAuthSuccess={handleAuthSuccess} />;
-  }
+  const displayHandle = userEmail
+    ? `@${userEmail.split('@')[0]}`
+    : '@paisa_user';
 
   return (
-    <div className="app-layout">
-      {/* Desktop Sidebar */}
-      <aside className="glass-card sidebar-nav" aria-label="Primary navigation">
-        <div
+    <MotionConfig reducedMotion="user">
+      <AmbientBackground />
+      <AnimatedCursor />
+      {isCheckingAuth ? (
+        <main
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-            padding: '0.25rem 0.5rem 1.25rem',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
-            marginBottom: '1rem',
+            position: 'relative',
+            zIndex: 1,
+            minHeight: '100vh',
+            display: 'grid',
+            placeItems: 'center',
           }}
         >
-          <img
-            src="/favicon.png"
-            alt="Paisa Tracker"
-            style={{ width: 36, height: 36, borderRadius: 10 }}
-          />
-          <div>
-            <p style={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.2 }}>
-              Paisa Tracker
-            </p>
-            <p style={{ fontSize: '0.72rem', color: '#FF7A1A', fontWeight: 600 }}>
-              Web Demo · Shared AWS
+          <div style={{ textAlign: 'center' }}>
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                margin: '0 auto 0.9rem',
+                borderRadius: '50%',
+                border: '2px solid var(--border-hairline)',
+                borderTopColor: 'var(--accent)',
+                animation: 'spin 0.75s linear infinite',
+              }}
+            />
+            <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem' }}>
+              Verifying Cognito session...
             </p>
           </div>
+        </main>
+      ) : !isAuthenticated ? (
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <AuthFlow initialScreen="login" onAuthSuccess={handleAuthSuccess} />
         </div>
-
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', flex: 1 }}>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
+      ) : (
+        <div className="fintech-shell">
+          {/* Compact Left Icon Navigation Rail matching Screenshot */}
+          <aside className="icon-rail" aria-label="Primary navigation">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
+              {/* Top Emerald/Orange Hex Brand Emblem */}
               <button
-                key={item.id}
                 type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => setActiveTab(item.id)}
+                aria-label="Go to Dashboard"
+                onClick={() => setActiveTab('home')}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.78rem 0.95rem',
-                  borderRadius: 14,
-                  border: active
-                    ? '1px solid rgba(255, 110, 48, 0.4)'
-                    : '1px solid transparent',
-                  background: active
-                    ? 'linear-gradient(135deg, rgba(255,160,28,0.2), rgba(255,94,30,0.2))'
-                    : 'transparent',
-                  color: active ? '#FFFFFF' : 'var(--text-muted)',
-                  fontWeight: active ? 700 : 600,
-                  fontSize: '0.92rem',
+                  width: 42,
+                  height: 42,
+                  borderRadius: 12,
+                  background: 'rgba(43, 212, 136, 0.14)',
+                  border: '1px solid rgba(43, 212, 136, 0.35)',
+                  display: 'grid',
+                  placeItems: 'center',
                   cursor: 'pointer',
-                  textAlign: 'left',
                 }}
               >
-                <Icon size={18} color={active ? '#FF7A1A' : '#9C8F84'} />
-                {item.label}
+                <img
+                  src="/favicon.png"
+                  alt="Paisa"
+                  style={{ width: 26, height: 26, borderRadius: 6 }}
+                />
               </button>
-            );
-          })}
-        </nav>
 
-        <button
-          type="button"
-          className="btn-orange"
-          onClick={() => setIsAddOpen(true)}
-          style={{ width: '100%' }}
-        >
-          <Plus size={18} />
-          Add Expense
-        </button>
-      </aside>
+              <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={item.label}
+                      aria-label={item.label}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setActiveTab(item.id)}
+                      style={{
+                        position: 'relative',
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        border: 'none',
+                        background: active
+                          ? 'linear-gradient(135deg, #FF7B29, #F55B14)'
+                          : 'transparent',
+                        color: active ? '#FFFFFF' : 'var(--ink-secondary)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        cursor: 'pointer',
+                        boxShadow: active
+                          ? '0 6px 18px rgba(255, 107, 26, 0.42)'
+                          : 'none',
+                        transition: 'background 150ms ease, color 150ms ease',
+                      }}
+                    >
+                      <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
+                    </button>
+                  );
+                })}
 
-      {/* Main Content */}
-      <main className="main-content">
-        {activeTab === 'home' && (
-          <DashboardView
-            userName={userName}
-            expenses={expenses}
-            totalExpensesAmount={totalExpensesAmount}
-            incomeAmount={incomeAmount}
-            remainingAmount={remainingAmount}
-            syncing={syncing}
-            lastSyncNote={lastSyncNote}
-            onSyncNow={() => loadExpenses(currentUserId)}
-            onAddExpense={() => setIsAddOpen(true)}
-            onSeeAll={(tab) => setActiveTab(tab)}
-            onPromptDelete={(exp) => setExpenseToDelete(exp)}
-          />
-        )}
+                <button
+                  type="button"
+                  title="Add Expense"
+                  aria-label="Add Expense"
+                  onClick={() => setIsAddOpen(true)}
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
+                    border: '1px dashed var(--border-strong)',
+                    background: 'transparent',
+                    color: 'var(--ink-secondary)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                    marginTop: '0.35rem',
+                  }}
+                >
+                  <Plus size={18} />
+                </button>
+              </nav>
+            </div>
 
-        {activeTab === 'expenses' && (
-          <AllExpensesView
-            expenses={expenses}
-            onPromptDelete={(exp) => setExpenseToDelete(exp)}
-            onAddExpense={() => setIsAddOpen(true)}
-          />
-        )}
+            {/* Bottom Utility Actions */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <button
+                type="button"
+                title="Sync with AWS DynamoDB"
+                aria-label="Sync with AWS DynamoDB"
+                onClick={() => loadExpenses(currentUserId)}
+                className="btn-quiet"
+                style={{ width: 40, minHeight: 40, padding: 0, borderRadius: 12 }}
+              >
+                <RefreshCw
+                  size={17}
+                  style={{ animation: syncing ? 'spin 0.9s linear infinite' : undefined }}
+                />
+              </button>
 
-        {activeTab === 'analytics' && <AnalyticsView expenses={expenses} />}
+              <button
+                type="button"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={handleLogout}
+                className="btn-quiet"
+                style={{ width: 40, minHeight: 40, padding: 0, borderRadius: 12 }}
+              >
+                <LogOut size={17} />
+              </button>
+            </div>
+          </aside>
 
-        {activeTab === 'profile' && (
-          <ProfileView
-            userName={userName}
-            userEmail={userEmail}
-            userId={currentUserId}
-            expenses={expenses}
-            onUpdateUsername={(name) => setUserName(name)}
-            onLogout={handleLogout}
-          />
-        )}
-      </main>
-
-      {/* Mobile Floating Bottom Navigation */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? 'page' : undefined}
-              onClick={() => setActiveTab(item.id)}
+          {/* Main Dashboard Area */}
+          <div className="fintech-main">
+            {/* Top Search & Profile Utility Header matching Reference */}
+            <header
               style={{
                 display: 'flex',
-                flexDirection: 'column',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: '0.2rem',
-                background: 'none',
-                border: 'none',
-                color: active ? '#FF7A1A' : 'var(--text-muted)',
-                fontSize: '0.72rem',
-                fontWeight: active ? 700 : 500,
-                cursor: 'pointer',
-                padding: '0.25rem 0.5rem',
+                gap: '0.9rem',
               }}
             >
-              <Icon size={20} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+              {/* Search Bar + Cmd + Space Chip */}
+              <search style={{ flex: '1 1 280px', maxWidth: 440 }}>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (activeTab !== 'expenses') setActiveTab('expenses');
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.55rem',
+                    padding: '0.3rem 0.35rem 0.3rem 0.95rem',
+                    borderRadius: 999,
+                    background: 'rgba(26, 22, 19, 0.85)',
+                    border: '1px solid var(--border-hairline)',
+                    backdropFilter: 'blur(12px)',
+                  }}
+                >
+                  <Search size={16} color="var(--ink-secondary)" aria-hidden="true" />
+                  <label htmlFor="global-topbar-search" className="visually-hidden">
+                    Search expenses
+                  </label>
+                  <input
+                    ref={searchInputRef}
+                    id="global-topbar-search"
+                    type="search"
+                    placeholder="Search expenses..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      flex: 1,
+                      minHeight: 34,
+                      background: 'transparent',
+                      border: 'none',
+                      color: 'var(--ink-primary)',
+                      fontSize: '0.88rem',
+                      outline: 'none',
+                      fontFamily: 'inherit',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => searchInputRef.current?.focus()}
+                    style={{
+                      padding: '0.32rem 0.72rem',
+                      borderRadius: 999,
+                      border: '1px solid var(--border-hairline)',
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      color: 'var(--ink-secondary)',
+                      fontSize: '0.74rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ⌘ + Space
+                  </button>
+                </form>
+              </search>
 
-      {/* Native <dialog> Modals */}
-      <AddExpenseDialog
-        open={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
-        onSaveExpense={handleSaveExpense}
-      />
+              {/* Right Utility Buttons & User Profile Pill */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <button
+                  type="button"
+                  title={lastSyncNote || 'Sync with DynamoDB'}
+                  aria-label="Sync ledger"
+                  onClick={() => loadExpenses(currentUserId)}
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    border: '1px solid var(--border-hairline)',
+                    background: 'rgba(26, 22, 19, 0.85)',
+                    color: 'var(--ink-primary)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <RefreshCw
+                    size={15}
+                    style={{ animation: syncing ? 'spin 0.9s linear infinite' : undefined }}
+                  />
+                </button>
 
-      <DeleteDialog
-        expense={expenseToDelete}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setExpenseToDelete(null)}
-      />
-    </div>
+                <button
+                  type="button"
+                  title={lastSyncNote || 'Cloud sync status'}
+                  aria-label="Sync notifications"
+                  onClick={() => setActiveTab('profile')}
+                  style={{
+                    position: 'relative',
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    border: '1px solid var(--border-hairline)',
+                    background: 'rgba(26, 22, 19, 0.85)',
+                    color: 'var(--ink-primary)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Bell size={15} />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 8,
+                      right: 9,
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: lastSyncNote.toLowerCase().includes('offline')
+                        ? 'var(--accent)'
+                        : 'var(--emerald)',
+                    }}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('profile')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.6rem',
+                    padding: '0.26rem 0.7rem 0.26rem 0.3rem',
+                    borderRadius: 999,
+                    border: '1px solid var(--border-hairline)',
+                    background: 'rgba(26, 22, 19, 0.88)',
+                    color: 'var(--ink-primary)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #FF7B29, #B84919)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      color: '#FFFFFF',
+                    }}
+                  >
+                    {(userName || userEmail || 'U').charAt(0).toUpperCase()}
+                  </span>
+                  <div style={{ textAlign: 'left', lineHeight: 1.2 }}>
+                    <p style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                      {userName || 'Account'}
+                    </p>
+                    <p style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)' }}>
+                      {displayHandle}
+                    </p>
+                  </div>
+                  <ChevronDown size={14} color="var(--ink-secondary)" />
+                </button>
+              </div>
+            </header>
+
+            {/* Active Workspace View */}
+            <main>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {activeTab === 'home' && (
+                    <DashboardView
+                      userName={userName}
+                      expenses={expenses}
+                      totalExpensesAmount={totalExpensesAmount}
+                      syncing={syncing}
+                      lastSyncNote={lastSyncNote}
+                      searchQuery={searchQuery}
+                      onSyncNow={() => loadExpenses(currentUserId)}
+                      onAddExpense={() => setIsAddOpen(true)}
+                      onSeeAll={(tab) => setActiveTab(tab)}
+                      onPromptDelete={(exp) => setExpenseToDelete(exp)}
+                    />
+                  )}
+
+                  {activeTab === 'expenses' && (
+                    <AllExpensesView
+                      expenses={expenses}
+                      onPromptDelete={(exp) => setExpenseToDelete(exp)}
+                      onAddExpense={() => setIsAddOpen(true)}
+                    />
+                  )}
+
+                  {activeTab === 'analytics' && <AnalyticsView expenses={expenses} />}
+
+                  {activeTab === 'profile' && (
+                    <ProfileView
+                      userName={userName}
+                      userEmail={userEmail}
+                      userId={currentUserId}
+                      expenses={expenses}
+                      onUpdateUsername={(name) => setUserName(name)}
+                      onLogout={handleLogout}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </div>
+
+          {/* Mobile Bottom Navigation */}
+          <nav className="mobile-bar" aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setActiveTab(item.id)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '0.2rem',
+                    background: 'none',
+                    border: 'none',
+                    color: active ? 'var(--accent)' : 'var(--ink-secondary)',
+                    fontSize: '0.72rem',
+                    fontWeight: active ? 700 : 500,
+                    fontFamily: 'inherit',
+                    cursor: 'pointer',
+                    padding: '0.25rem 0.5rem',
+                  }}
+                >
+                  <Icon size={18} />
+                  <span>{item.label.split(' ')[0]}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Modals */}
+          <AddExpenseDialog
+            open={isAddOpen}
+            onClose={() => setIsAddOpen(false)}
+            onSaveExpense={handleSaveExpense}
+          />
+
+          <DeleteDialog
+            expense={expenseToDelete}
+            onConfirm={handleConfirmDelete}
+            onCancel={() => setExpenseToDelete(null)}
+          />
+        </div>
+      )}
+    </MotionConfig>
   );
 }

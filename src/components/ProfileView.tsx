@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { updateUserAttributes } from 'aws-amplify/auth';
 import {
   Check,
-  Cloud,
   Edit3,
   LogOut,
   Shield,
-  Target,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -29,9 +28,9 @@ interface ProfileViewProps {
 }
 
 const WIDGET_PERIODS: { id: TimeRange; label: string }[] = [
-  { id: 'month', label: 'This Month' },
-  { id: 'year', label: 'This Year' },
-  { id: 'all', label: 'All Time' },
+  { id: 'month', label: 'Month' },
+  { id: 'year', label: 'Year' },
+  { id: 'all', label: 'All' },
 ];
 
 export function ProfileView({
@@ -55,10 +54,10 @@ export function ProfileView({
       totalFormatted: scoped.formattedTotal,
       barHeights:
         scoped.breakdown.length > 0
-          ? [18, 28, 36, 46].map((base, idx) =>
-              Math.min(54, base + (scoped.breakdown[idx]?.percentage || idx * 4) / 2)
+          ? [18, 26, 36, 46].map((base, idx) =>
+              Math.min(52, base + (scoped.breakdown[idx]?.percentage || idx * 4) / 2)
             )
-          : [16, 26, 36, 46],
+          : [14, 22, 30, 40],
       allTimeFormatted: formatRupee(totalAll),
     };
   }, [expenses, widgetPeriod]);
@@ -79,23 +78,25 @@ export function ProfileView({
       localStorage.setItem(CUSTOM_NAME_KEY, trimmed);
       onUpdateUsername(trimmed);
       setIsEditingName(false);
-      setSaveMessage('Display name updated in Cognito & local storage.');
+      setSaveMessage('Display name updated in Cognito and local cache.');
     } finally {
       setSavingName(false);
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <header>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Profile &amp; Sync</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-          Manage your Cognito identity and inspect shared AWS backend status.
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 600 }}>
+          Account &amp; Sync
+        </h1>
+        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: '0.15rem' }}>
+          Manage your Cognito identity and inspect shared AWS cloud configuration.
         </p>
       </header>
 
-      {/* Profile Identity Card */}
-      <section className="glass-card" style={{ padding: '1.5rem' }}>
+      {/* Account Identity Panel */}
+      <section className="ledger-panel" style={{ padding: '1.4rem' }}>
         <div
           style={{
             display: 'flex',
@@ -108,36 +109,38 @@ export function ProfileView({
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div
               style={{
-                width: 60,
-                height: 60,
-                borderRadius: 999,
-                background: 'linear-gradient(135deg, #FFA01C, #FF5500)',
+                width: 52,
+                height: 52,
+                borderRadius: 14,
+                background: 'var(--accent-soft)',
+                border: '1px solid var(--accent-border)',
                 display: 'grid',
                 placeItems: 'center',
-                fontSize: '1.45rem',
-                fontWeight: 800,
-                color: '#FFFFFF',
+                fontFamily: 'var(--font-display)',
+                fontSize: '1.3rem',
+                fontWeight: 600,
+                color: 'var(--accent)',
               }}
               aria-hidden="true"
             >
               {(userName || userEmail || 'U').charAt(0).toUpperCase()}
             </div>
             <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>{userName || 'User'}</h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>{userEmail}</p>
+              <h2 style={{ fontSize: '1.12rem', fontWeight: 700 }}>{userName || 'User'}</h2>
+              <p style={{ color: 'var(--ink-secondary)', fontSize: '0.86rem' }}>{userEmail}</p>
             </div>
           </div>
 
           <button
             type="button"
-            className="btn-ghost"
+            className="btn-secondary"
             onClick={() => {
               setDraftName(userName);
               setIsEditingName((v) => !v);
             }}
           >
-            <Edit3 size={16} />
-            {isEditingName ? 'Cancel' : 'Edit Name'}
+            <Edit3 size={15} />
+            {isEditingName ? 'Cancel' : 'Edit name'}
           </button>
         </div>
 
@@ -145,9 +148,9 @@ export function ProfileView({
           <form
             onSubmit={handleSaveName}
             style={{
-              marginTop: '1.25rem',
+              marginTop: '1.2rem',
               paddingTop: '1.1rem',
-              borderTop: '1px solid rgba(255,255,255,0.08)',
+              borderTop: '1px solid var(--border-hairline)',
               display: 'flex',
               flexWrap: 'wrap',
               gap: '0.75rem',
@@ -155,8 +158,12 @@ export function ProfileView({
             }}
           >
             <div style={{ flex: '1 1 220px' }}>
-              <label htmlFor="profile-name-input" className="form-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
-                Display Name
+              <label
+                htmlFor="profile-name-input"
+                className="form-label"
+                style={{ display: 'block', marginBottom: '0.35rem' }}
+              >
+                Display name
               </label>
               <input
                 id="profile-name-input"
@@ -167,15 +174,15 @@ export function ProfileView({
                 required
               />
             </div>
-            <button type="submit" className="btn-orange" disabled={savingName}>
-              <Check size={16} />
-              {savingName ? 'Saving...' : 'Save Name'}
+            <button type="submit" className="btn-primary" disabled={savingName}>
+              <Check size={15} />
+              {savingName ? 'Saving...' : 'Save changes'}
             </button>
           </form>
         )}
 
         {saveMessage && (
-          <p role="status" style={{ color: '#6EE7B7', fontSize: '0.84rem', marginTop: '0.75rem' }}>
+          <p role="status" style={{ color: 'var(--success)', fontSize: '0.84rem', marginTop: '0.75rem' }}>
             {saveMessage}
           </p>
         )}
@@ -188,46 +195,70 @@ export function ProfileView({
           gap: '1.25rem',
         }}
       >
-        {/* Android Home Widget 4x2 Web Mirror */}
-        <section className="glass-card-orange" style={{ padding: '1.5rem' }}>
+        {/* 4x2 Android Widget Hardware Preview */}
+        <section className="ledger-panel-accent" style={{ padding: '1.4rem' }}>
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '1rem',
+              marginBottom: '1.15rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Wallet size={17} color="#FFA01C" />
-              <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                Android Widget (4x2 Live Preview)
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <Wallet size={16} color="var(--accent)" />
+              <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
+                Android 4x2 Widget Preview
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.3rem' }}>
-              {WIDGET_PERIODS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setWidgetPeriod(p.id)}
-                  style={{
-                    padding: '0.3rem 0.6rem',
-                    borderRadius: 999,
-                    border: 'none',
-                    background:
-                      widgetPeriod === p.id
-                        ? 'rgba(255, 94, 30, 0.9)'
-                        : 'rgba(255, 255, 255, 0.08)',
-                    color: '#FFFFFF',
-                    fontSize: '0.72rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
+            <div
+              style={{
+                display: 'inline-flex',
+                gap: '0.2rem',
+                padding: '0.2rem',
+                borderRadius: 8,
+                background: '#0B0C0F',
+                border: '1px solid var(--border-hairline)',
+              }}
+            >
+              {WIDGET_PERIODS.map((p) => {
+                const active = widgetPeriod === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setWidgetPeriod(p.id)}
+                    style={{
+                      position: 'relative',
+                      padding: '0.24rem 0.55rem',
+                      borderRadius: 6,
+                      border: 'none',
+                      background: 'transparent',
+                      color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                      fontSize: '0.74rem',
+                      fontWeight: 600,
+                      fontFamily: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="widget-period-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          borderRadius: 6,
+                          background: 'var(--surface-elevated)',
+                          zIndex: 0,
+                        }}
+                      />
+                    )}
+                    <span style={{ position: 'relative', zIndex: 1 }}>{p.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -240,34 +271,47 @@ export function ProfileView({
             }}
           >
             <div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Total Spent</p>
-              <p style={{ fontSize: '1.85rem', fontWeight: 800, margin: '0.2rem 0' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>Period spend</p>
+              <p
+                className="num-tabular"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.75rem',
+                  fontWeight: 600,
+                  margin: '0.15rem 0',
+                }}
+              >
                 {widgetStats.totalFormatted}
               </p>
               <span
+                className="num-tabular"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.3rem',
                   fontSize: '0.76rem',
                   fontWeight: 600,
-                  color: '#FF7A1A',
+                  color: 'var(--accent)',
                 }}
               >
                 <TrendingUp size={13} />
-                All-time synced: {widgetStats.allTimeFormatted}
+                Total synced {widgetStats.allTimeFormatted}
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 56 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 52 }} aria-hidden="true">
               {widgetStats.barHeights.map((h, i) => (
-                <span
+                <motion.span
                   key={i}
+                  animate={{ height: h }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                   style={{
-                    width: 10,
-                    height: h,
-                    borderRadius: 999,
-                    background: 'linear-gradient(180deg, #FFA01C, #FF5500)',
+                    width: 9,
+                    borderRadius: 4,
+                    background:
+                      i === widgetStats.barHeights.length - 1
+                        ? 'var(--accent)'
+                        : 'rgba(224, 109, 59, 0.35)',
                   }}
                 />
               ))}
@@ -275,64 +319,38 @@ export function ProfileView({
           </div>
         </section>
 
-        {/* AWS Resource Info + Monthly Budget */}
-        <section
-          className="glass-card"
-          style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                background: '#242428',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <Target size={19} color="#FFA01C" />
-            </div>
-            <div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Monthly Budget Baseline
-              </p>
-              <p style={{ fontSize: '1.15rem', fontWeight: 700 }}>₹3,000.00</p>
-            </div>
+        {/* AWS Cloud Stack Table */}
+        <section className="ledger-panel" style={{ padding: '1.4rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+            <Shield size={16} color="var(--success)" />
+            <h2 style={{ fontSize: '0.94rem', fontWeight: 700 }}>Shared AWS infrastructure</h2>
           </div>
 
-          <div
-            style={{
-              padding: '0.85rem 1rem',
-              borderRadius: 14,
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.06)',
-              fontSize: '0.8rem',
-              color: 'var(--text-muted)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.35rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#F7F5F2', fontWeight: 600 }}>
-              <Cloud size={14} color="#FF7A1A" />
-              Shared AWS Cloud Resources (Active)
+          <dl style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem', fontSize: '0.82rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+              <dt style={{ color: 'var(--ink-secondary)' }}>Cognito User Pool</dt>
+              <dd className="num-tabular" style={{ fontWeight: 600 }}>eu-north-1_zTmVfNrge</dd>
             </div>
-            <span>Cognito Pool: eu-north-1_zTmVfNrge</span>
-            <span style={{ wordBreak: 'break-all' }}>API: {API_BASE_URL}</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Shield size={13} color="#34D399" />
-              User Sub: {userId || 'Authenticated'}
-            </span>
-          </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+              <dt style={{ color: 'var(--ink-secondary)' }}>API Gateway</dt>
+              <dd style={{ fontWeight: 500, wordBreak: 'break-all', textAlign: 'right' }}>
+                {API_BASE_URL.replace('https://', '')}
+              </dd>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+              <dt style={{ color: 'var(--ink-secondary)' }}>Partition Key (sub)</dt>
+              <dd style={{ fontWeight: 500, color: 'var(--ink-secondary)', wordBreak: 'break-all', textAlign: 'right' }}>
+                {userId || 'Authenticated'}
+              </dd>
+            </div>
+          </dl>
         </section>
       </div>
 
-      {/* Sign Out */}
       <div>
-        <button type="button" className="btn-danger" onClick={onLogout}>
-          <LogOut size={17} />
-          Log Out &amp; Clear Web Cache
+        <button type="button" className="btn-danger-outline" onClick={onLogout}>
+          <LogOut size={16} />
+          Sign out &amp; clear local cache
         </button>
       </div>
     </div>

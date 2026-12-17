@@ -17,37 +17,46 @@ interface CategoryIconProps {
   boxSize?: number;
 }
 
+export function getCategoryLabel(category: string): string {
+  const key = (category || 'other').toLowerCase();
+  const found = CATEGORIES_DATA.find((c) => c.id === key);
+  if (found) return found.name;
+  if (key === 'coffee' || key === 'restaurant') return 'Food & Dining';
+  return 'Other';
+}
+
 export function CategoryIcon({
   category,
-  size = 20,
-  boxSize = 44,
+  size = 16,
+  boxSize = 36,
 }: CategoryIconProps) {
   const key = (category || 'other').toLowerCase();
   const meta =
     CATEGORIES_DATA.find((c) => c.id === key) || CATEGORIES_DATA[CATEGORIES_DATA.length - 1];
 
   const renderGlyph = () => {
+    const props = { size, color: meta.iconColor, strokeWidth: 1.8 };
     switch (key) {
       case 'food':
       case 'coffee':
       case 'restaurant':
-        return <Utensils size={size} color={meta.iconColor} />;
+        return <Utensils {...props} />;
       case 'shopping':
-        return <ShoppingBag size={size} color={meta.iconColor} />;
+        return <ShoppingBag {...props} />;
       case 'transport':
-        return <Car size={size} color={meta.iconColor} />;
+        return <Car {...props} />;
       case 'bills':
-        return <Receipt size={size} color={meta.iconColor} />;
+        return <Receipt {...props} />;
       case 'health':
-        return <HeartPulse size={size} color={meta.iconColor} />;
+        return <HeartPulse {...props} />;
       case 'travel':
-        return <Plane size={size} color={meta.iconColor} />;
+        return <Plane {...props} />;
       case 'entertainment':
-        return <Film size={size} color={meta.iconColor} />;
+        return <Film {...props} />;
       case 'education':
-        return <GraduationCap size={size} color={meta.iconColor} />;
+        return <GraduationCap {...props} />;
       default:
-        return <Layers size={size} color={meta.iconColor} />;
+        return <Layers {...props} />;
     }
   };
 
@@ -56,9 +65,9 @@ export function CategoryIcon({
       style={{
         width: boxSize,
         height: boxSize,
-        borderRadius: 14,
+        borderRadius: 10,
         backgroundColor: meta.badgeBgColor,
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255, 255, 255, 0.06)',
         display: 'grid',
         placeItems: 'center',
         flexShrink: 0,

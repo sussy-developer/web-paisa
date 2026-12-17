@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import { Trash2 } from 'lucide-react';
 import type { Expense } from '../types/expense';
 
@@ -41,33 +42,39 @@ export function DeleteDialog({ expense, onConfirm, onCancel }: DeleteDialogProps
 
   return (
     <dialog ref={dialogRef} aria-labelledby="delete-dialog-title">
-      <div style={{ padding: '1.6rem' }}>
+      <motion.div
+        key={expense?.id || 'closed'}
+        initial={{ opacity: 0, scale: 0.97, y: 6 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        style={{ padding: '1.5rem' }}
+      >
         <div
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: 16,
-            background: 'rgba(239, 68, 68, 0.16)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
+            width: 40,
+            height: 40,
+            borderRadius: 10,
+            background: 'var(--danger-soft)',
+            border: '1px solid rgba(224, 90, 90, 0.28)',
             display: 'grid',
             placeItems: 'center',
             marginBottom: '1rem',
           }}
           aria-hidden="true"
         >
-          <Trash2 size={22} color="#F87171" />
+          <Trash2 size={18} color="#F29C9C" strokeWidth={1.8} />
         </div>
 
         <h1
           id="delete-dialog-title"
-          style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}
+          style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '0.45rem' }}
         >
-          Delete Expense?
+          Delete this entry?
         </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.5 }}>
-          Remove <strong style={{ color: 'var(--text-primary)' }}>{expense?.title}</strong> (
-          <span style={{ color: '#FF7A1A', fontWeight: 600 }}>{expense?.amount}</span>) from local
-          storage and Amazon DynamoDB?
+        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.9rem', lineHeight: 1.55 }}>
+          This removes <strong style={{ color: 'var(--ink-primary)' }}>{expense?.title}</strong>{' '}
+          (<span className="num-tabular" style={{ color: 'var(--accent)', fontWeight: 600 }}>{expense?.amount}</span>) from
+          browser storage and your synced cloud ledger.
         </p>
 
         <form
@@ -75,18 +82,18 @@ export function DeleteDialog({ expense, onConfirm, onCancel }: DeleteDialogProps
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
-            gap: '0.75rem',
-            marginTop: '1.5rem',
+            gap: '0.65rem',
+            marginTop: '1.4rem',
           }}
         >
-          <button type="submit" value="cancel" className="btn-ghost" autoFocus>
-            Cancel
+          <button type="submit" value="cancel" className="btn-secondary" autoFocus>
+            Keep entry
           </button>
-          <button type="submit" value="delete" className="btn-danger">
-            Delete
+          <button type="submit" value="delete" className="btn-danger-outline">
+            Delete entry
           </button>
         </form>
-      </div>
+      </motion.div>
     </dialog>
   );
 }

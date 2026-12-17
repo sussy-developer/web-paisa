@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { motion } from 'motion/react';
 import {
   computeAnalyticsBreakdown,
   formatCurrentMonthTitle,
@@ -6,81 +9,98 @@ import {
   type TimeRange,
 } from '../types/expense';
 
+gsap.registerPlugin(useGSAP);
+
 interface AnalyticsViewProps {
   expenses: Expense[];
 }
 
 const TIME_RANGES: { id: TimeRange; label: string }[] = [
-  { id: 'month', label: 'Monthly' },
-  { id: 'year', label: 'Yearly' },
-  { id: 'all', label: 'All Time' },
+  { id: 'month', label: 'This month' },
+  { id: 'year', label: 'This year' },
+  { id: 'all', label: 'All time' },
 ];
 
 export function AnalyticsView({ expenses }: AnalyticsViewProps) {
+  const scopeRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>('all');
-  const [hoveredCat, setHoveredCat] = useState<string | null>(null);
+  const [activeCat, setActiveCat] = useState<string | null>(null);
 
   const { total, formattedTotal, breakdown } = useMemo(
     () => computeAnalyticsBreakdown(expenses, timeRange),
     [expenses, timeRange]
   );
 
-  // Build SVG Donut segments
   const radius = 84;
   const circumference = 2 * Math.PI * radius;
 
   const segments = useMemo(() => {
     if (total <= 0) return [];
-    let cumulativeFraction = 0;
+    let cumulative = 0;
     return breakdown.map((item) => {
       const fraction = item.amount / total;
-      const strokeLength = Math.max(fraction * circumference - 3, 2);
-      const offset = -cumulativeFraction * circumference;
-      cumulativeFraction += fraction;
-      return {
-        ...item,
-        strokeLength,
-        offset,
-      };
+      const strokeLength = Math.max(fraction * circumference - 3.5, 2);
+      const offset = -cumulative * circumference;
+      cumulative += fraction;
+      return { ...item, strokeLength, offset };
     });
   }, [breakdown, total, circumference]);
 
-  const activeSegment = breakdown.find((b) => b.categoryKey === hoveredCat) || null;
+  // GSAP precision SVG donut reveal whenever timeRange or segment count changes
+  useGSAP(
+    () => {
+      if (segments.length === 0) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.donut-segment', {
+          strokeDasharray: `0 ${circumference}`,
+          duration: 0.72,
+          stagger: 0.055,
+          ease: 'power3.out',
+          clearProps: 'strokeDasharray',
+        });
+      });
+    },
+    { scope: scopeRef, dependencies: [timeRange, segments.length] }
+  );
+
+  const focusedSegment = breakdown.find((b) => b.categoryKey === activeCat) || null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+    <div ref={scopeRef} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <header
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           gap: '1rem',
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Analytics</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 600 }}>
+            Spending analytics
+          </h1>
+          <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: '0.15rem' }}>
             {timeRange === 'month'
               ? formatCurrentMonthTitle()
               : timeRange === 'year'
-                ? `${new Date().getFullYear()} Summary`
-                : 'All-Time Category Breakdown'}
+                ? `${new Date().getFullYear()} allocation`
+                : 'Cumulative category distribution'}
           </p>
         </div>
 
-        {/* Liquid Glass Time Range Tabs matching Mobile */}
+        {/* Shared-element Time Period Switcher */}
         <div
           role="tablist"
           aria-label="Analytics time range"
           style={{
             display: 'inline-flex',
-            padding: '0.3rem',
-            borderRadius: 999,
-            background: 'rgba(24, 24, 27, 0.78)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(16px)',
-            gap: '0.25rem',
+            padding: '0.25rem',
+            borderRadius: 10,
+            background: '#0F1014',
+            border: '1px solid var(--border-hairline)',
+            gap: '0.2rem',
           }}
         >
           {TIME_RANGES.map((tab) => {
@@ -93,19 +113,33 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
                 aria-selected={active}
                 onClick={() => setTimeRange(tab.id)}
                 style={{
-                  padding: '0.48rem 1rem',
-                  borderRadius: 999,
+                  position: 'relative',
+                  padding: '0.42rem 0.9rem',
+                  borderRadius: 8,
                   border: 'none',
-                  background: active
-                    ? 'linear-gradient(135deg, #FFA01C, #FF5500)'
-                    : 'transparent',
-                  color: active ? '#FFFFFF' : 'var(--text-muted)',
-                  fontWeight: 700,
+                  background: 'transparent',
+                  color: active ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                  fontWeight: 600,
                   fontSize: '0.84rem',
+                  fontFamily: 'inherit',
                   cursor: 'pointer',
                 }}
               >
-                {tab.label}
+                {active && (
+                  <motion.span
+                    layoutId="analytics-range-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 8,
+                      background: 'var(--surface-elevated)',
+                      border: '1px solid var(--border-strong)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
               </button>
             );
           })}
@@ -116,15 +150,15 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-          gap: '1.25rem',
+          gap: '1.35rem',
           alignItems: 'start',
         }}
       >
-        {/* Interactive Donut Chart Card */}
+        {/* Ring Chart Surface */}
         <section
-          className="glass-card-orange"
+          className="ledger-panel-accent"
           style={{
-            padding: '1.75rem',
+            padding: '1.8rem 1.5rem',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -132,44 +166,49 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
           }}
         >
           <div style={{ position: 'relative', width: 224, height: 224 }}>
-            <svg viewBox="0 0 220 220" width="224" height="224" role="img" aria-label="Expense Breakdown Donut Chart">
-              {/* Background Ring */}
+            <svg
+              viewBox="0 0 220 220"
+              width="224"
+              height="224"
+              role="img"
+              aria-label="Expense category share donut chart"
+            >
               <circle
                 cx="110"
                 cy="110"
                 r={radius}
                 fill="transparent"
-                stroke="rgba(255,255,255,0.08)"
-                strokeWidth="22"
+                stroke="rgba(255,255,255,0.06)"
+                strokeWidth="20"
               />
               {segments.map((seg) => {
-                const isHovered = hoveredCat === seg.categoryKey;
+                const isFocused = activeCat === seg.categoryKey;
                 return (
                   <circle
-                    key={seg.categoryKey}
+                    key={`${timeRange}-${seg.categoryKey}`}
+                    className="donut-segment"
                     cx="110"
                     cy="110"
                     r={radius}
                     fill="transparent"
                     stroke={seg.color}
-                    strokeWidth={isHovered ? 28 : 22}
+                    strokeWidth={isFocused ? 26 : 20}
                     strokeLinecap="round"
                     strokeDasharray={`${seg.strokeLength} ${circumference}`}
                     strokeDashoffset={seg.offset}
                     transform="rotate(-90 110 110)"
                     style={{
-                      transition: 'stroke-width 200ms ease, opacity 200ms ease',
-                      opacity: hoveredCat && !isHovered ? 0.45 : 1,
+                      transition: 'stroke-width 180ms ease, opacity 180ms ease',
+                      opacity: activeCat && !isFocused ? 0.35 : 1,
                       cursor: 'pointer',
                     }}
-                    onMouseEnter={() => setHoveredCat(seg.categoryKey)}
-                    onMouseLeave={() => setHoveredCat(null)}
+                    onMouseEnter={() => setActiveCat(seg.categoryKey)}
+                    onMouseLeave={() => setActiveCat(null)}
                   />
                 );
               })}
             </svg>
 
-            {/* Center Label */}
             <div
               style={{
                 position: 'absolute',
@@ -183,113 +222,139 @@ export function AnalyticsView({ expenses }: AnalyticsViewProps) {
                 padding: '1rem',
               }}
             >
-              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                {activeSegment ? activeSegment.label : 'Total Spend'}
+              <span style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
+                {focusedSegment ? focusedSegment.label : 'Period total'}
               </span>
-              <span style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: '0.15rem' }}>
-                {activeSegment ? activeSegment.formattedAmount : formattedTotal}
+              <span
+                className="num-tabular"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.4rem',
+                  fontWeight: 600,
+                  marginTop: '0.15rem',
+                }}
+              >
+                {focusedSegment ? focusedSegment.formattedAmount : formattedTotal}
               </span>
-              {activeSegment && (
-                <span style={{ fontSize: '0.8rem', color: '#FFA01C', fontWeight: 700 }}>
-                  {activeSegment.percentage}%
+              {focusedSegment && (
+                <span
+                  className="num-tabular"
+                  style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}
+                >
+                  {focusedSegment.percentage}% share
                 </span>
               )}
             </div>
           </div>
 
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+          <p style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', textAlign: 'center' }}>
             {breakdown.length > 0
-              ? 'Hover any segment or category row to inspect spend share.'
-              : 'Add expenses to visualize spending distribution.'}
+              ? 'Hover or focus any category row to isolate its slice.'
+              : 'Record expenses to populate spending distribution.'}
           </p>
         </section>
 
-        {/* Category Breakdown List */}
-        <section className="glass-card" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem' }}>
-            Category Breakdown
-          </h2>
+        {/* Ranked Category Breakdown */}
+        <section className="ledger-panel" style={{ overflow: 'hidden' }}>
+          <div
+            style={{
+              padding: '1rem 1.2rem',
+              borderBottom: '1px solid var(--border-hairline)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <h2 style={{ fontSize: '0.96rem', fontWeight: 700 }}>Category breakdown</h2>
+            <span style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+              {breakdown.length} active
+            </span>
+          </div>
 
           {breakdown.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', padding: '1.5rem 0' }}>
-              No category data found for this period.
+            <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', padding: '1.8rem 1.2rem' }}>
+              No expenses recorded in this time window.
             </p>
           ) : (
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {breakdown.map((cat) => (
-                <li
-                  key={cat.categoryKey}
-                  onMouseEnter={() => setHoveredCat(cat.categoryKey)}
-                  onMouseLeave={() => setHoveredCat(null)}
-                  style={{
-                    padding: '0.75rem 0.9rem',
-                    borderRadius: 14,
-                    background:
-                      hoveredCat === cat.categoryKey
-                        ? 'rgba(255, 94, 30, 0.1)'
-                        : 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    transition: 'background 150ms ease',
-                  }}
-                >
-                  <div
+            <ul style={{ listStyle: 'none' }}>
+              {breakdown.map((cat) => {
+                const isFocused = activeCat === cat.categoryKey;
+                return (
+                  <li
+                    key={cat.categoryKey}
+                    tabIndex={0}
+                    onMouseEnter={() => setActiveCat(cat.categoryKey)}
+                    onMouseLeave={() => setActiveCat(null)}
+                    onFocus={() => setActiveCat(cat.categoryKey)}
+                    onBlur={() => setActiveCat(null)}
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '0.45rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <span
-                        style={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: 999,
-                          background: cat.color,
-                        }}
-                      />
-                      <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>{cat.label}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                        {cat.formattedAmount}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
-                          color: '#FFA01C',
-                          minWidth: 34,
-                          textAlign: 'right',
-                        }}
-                      >
-                        {cat.percentage}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Progress Track */}
-                  <div
-                    style={{
-                      height: 6,
-                      borderRadius: 999,
-                      background: 'rgba(255, 255, 255, 0.07)',
-                      overflow: 'hidden',
+                      padding: '0.85rem 1.2rem',
+                      borderBottom: '1px solid var(--border-hairline)',
+                      background: isFocused ? 'var(--surface-hover)' : 'transparent',
+                      transition: 'background-color 140ms ease',
+                      outline: 'none',
                     }}
                   >
                     <div
                       style={{
-                        height: '100%',
-                        width: `${cat.percentage}%`,
-                        borderRadius: 999,
-                        background: cat.color,
-                        transition: 'width 350ms ease',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: '0.45rem',
                       }}
-                    />
-                  </div>
-                </li>
-              ))}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                        <span
+                          style={{
+                            width: 9,
+                            height: 9,
+                            borderRadius: 999,
+                            background: cat.color,
+                          }}
+                        />
+                        <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{cat.label}</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                        <span className="num-tabular" style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+                          {cat.formattedAmount}
+                        </span>
+                        <span
+                          className="num-tabular"
+                          style={{
+                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            color: 'var(--ink-secondary)',
+                            minWidth: 36,
+                            textAlign: 'right',
+                          }}
+                        >
+                          {cat.percentage}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        height: 5,
+                        borderRadius: 999,
+                        background: '#1C1E26',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${cat.percentage}%` }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        style={{
+                          height: '100%',
+                          borderRadius: 999,
+                          background: cat.color,
+                        }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
