@@ -41,7 +41,7 @@ export function DeleteDialog({ expense, onConfirm, onCancel }: DeleteDialogProps
   }, [expense, onConfirm, onCancel]);
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="delete-dialog-title">
+    <dialog ref={dialogRef} data-lenis-prevent aria-labelledby="delete-dialog-title">
       <motion.div
         key={expense?.id || 'closed'}
         initial={{ opacity: 0, scale: 0.97, y: 6 }}

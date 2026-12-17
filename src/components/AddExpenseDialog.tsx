@@ -91,7 +91,7 @@ export function AddExpenseDialog({
   };
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="add-expense-title">
+    <dialog ref={dialogRef} data-lenis-prevent aria-labelledby="add-expense-title">
       <motion.div
         key={open ? 'open' : 'closed'}
         initial={{ opacity: 0, scale: 0.97, y: 8 }}

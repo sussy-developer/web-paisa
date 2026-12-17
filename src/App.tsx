@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { animate } from 'animejs';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
@@ -75,6 +76,7 @@ const pageVariants = {
 export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const transitionBarRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const { pref, resolved, toggleScheme, setSchemePreference } = useColorScheme();
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -90,6 +92,15 @@ export default function App() {
       const nextIdx = TAB_ORDER.indexOf(nextTab);
       setDirection(nextIdx >= prevIdx ? 1 : -1);
       setActiveTab(nextTab);
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, prefersReducedMotion() ? { immediate: true } : { lerp: 0.14 });
+      } else {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
 
       if (transitionBarRef.current && !prefersReducedMotion()) {
         animate(transitionBarRef.current, {
@@ -114,6 +125,34 @@ export default function App() {
   const [lastSyncNote, setLastSyncNote] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      autoRaf: true,
+      smoothWheel: true,
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      anchors: true,
+      allowNestedScroll: true,
+      prevent: (node) => Boolean(node.closest('dialog')),
+    });
+
+    lenisRef.current = lenis;
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (isAddOpen || Boolean(expenseToDelete)) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [isAddOpen, expenseToDelete]);
 
   const recalculateTotal = (list: Expense[]) => {
     const total = list.reduce(
